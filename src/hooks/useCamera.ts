@@ -23,15 +23,23 @@ function playBeep(freq = 660, durationMs = 90) {
   }
 }
 
+export interface CameraDeviceOption {
+  deviceId: string;
+  label: string;
+}
+
 export interface CameraController {
   videoRef: React.RefObject<HTMLVideoElement>;
   cameraActive: boolean;
   cameraError: string | null;
   facingMode: 'user' | 'environment';
+  cameras: CameraDeviceOption[];
+  selectedDeviceId: string;
   mirrorPreview: boolean;
   timerSec: 0 | 3 | 5;
   countdown: number | null;
-  startCamera: (requestedFacing?: 'user' | 'environment') => Promise<void>;
+  startCamera: (requestedFacing?: 'user' | 'environment', requestedDeviceId?: string) => Promise<void>;
+  selectCamera: (deviceId: string) => Promise<void>;
   stopCamera: () => void;
   handleShutterClick: () => void;
   handleSwitchCamera: () => void;
@@ -47,9 +55,37 @@ export function useCamera(onCaptureCanvas: (canvas: HTMLCanvasElement) => void):
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
+  const [cameras, setCameras] = useState<CameraDeviceOption[]>([]);
+  const [selectedDeviceId, setSelectedDeviceId] = useState('');
   const [mirrorPreview, setMirrorPreview] = useState(true);
   const [timerSec, setTimerSec] = useState<0 | 3 | 5>(0);
   const [countdown, setCountdown] = useState<number | null>(null);
+
+  const refreshCameras = useCallback(async () => {
+    if (!navigator.mediaDevices?.enumerateDevices) return;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoInputs = devices
+        .filter((d) => d.kind === 'videoinput' && Boolean(d.deviceId))
+        .map((d, index) => ({
+          deviceId: d.deviceId,
+          label: d.label.trim() || `Camera ${index + 1}`,
+        }));
+      setCameras(videoInputs);
+    } catch {
+      // Ignore enumerateDevices errors on restricted contexts
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshCameras();
+    const mediaDevices = navigator.mediaDevices;
+    if (!mediaDevices?.addEventListener) return;
+    mediaDevices.addEventListener('devicechange', refreshCameras);
+    return () => {
+      mediaDevices.removeEventListener('devicechange', refreshCameras);
+    };
+  }, [refreshCameras]);
 
   const clearCountdown = useCallback(() => {
     if (countdownIntervalRef.current !== null) {
@@ -72,8 +108,15 @@ export function useCamera(onCaptureCanvas: (canvas: HTMLCanvasElement) => void):
   }, [clearCountdown]);
 
   const startCamera = useCallback(
-    async (requestedFacing?: 'user' | 'environment') => {
+    async (requestedFacing?: 'user' | 'environment', requestedDeviceId?: string) => {
       const targetFacing = requestedFacing ?? facingMode;
+      const targetDeviceId =
+        requestedDeviceId !== undefined
+          ? requestedDeviceId
+          : requestedFacing !== undefined
+            ? ''
+            : selectedDeviceId;
+
       setCameraError(null);
       stopCamera();
 
@@ -84,19 +127,55 @@ export function useCamera(onCaptureCanvas: (canvas: HTMLCanvasElement) => void):
         return;
       }
 
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: targetFacing,
+      const fallbackConstraints: MediaTrackConstraints = {
+        facingMode: targetFacing,
+        width: { ideal: 1920 },
+        height: { ideal: 1440 },
+      };
+
+      const primaryConstraints: MediaTrackConstraints = targetDeviceId
+        ? {
+            deviceId: { exact: targetDeviceId },
             width: { ideal: 1920 },
             height: { ideal: 1440 },
-          },
-          audio: false,
-        });
+          }
+        : fallbackConstraints;
+
+      try {
+        let stream: MediaStream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: primaryConstraints,
+            audio: false,
+          });
+        } catch (err) {
+          if (
+            targetDeviceId &&
+            err instanceof Error &&
+            (err.name === 'OverconstrainedError' || err.name === 'NotFoundError')
+          ) {
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: fallbackConstraints,
+              audio: false,
+            });
+          } else {
+            throw err;
+          }
+        }
+
+        const settings = stream.getVideoTracks()[0]?.getSettings?.();
+        if (settings?.deviceId) {
+          setSelectedDeviceId(settings.deviceId);
+        }
+
+        const isRear =
+          settings?.facingMode === 'environment' ||
+          (!settings?.facingMode && targetFacing === 'environment');
 
         streamRef.current = stream;
-        setMirrorPreview(targetFacing === 'user');
+        setMirrorPreview(!isRear);
         setCameraActive(true);
+        await refreshCameras();
       } catch (err) {
         const message =
           err instanceof Error && err.name === 'NotAllowedError'
@@ -105,7 +184,17 @@ export function useCamera(onCaptureCanvas: (canvas: HTMLCanvasElement) => void):
         setCameraError(message);
       }
     },
-    [facingMode, stopCamera]
+    [facingMode, refreshCameras, selectedDeviceId, stopCamera]
+  );
+
+  const selectCamera = useCallback(
+    async (deviceId: string) => {
+      setSelectedDeviceId(deviceId);
+      if (cameraActive) {
+        await startCamera(undefined, deviceId);
+      }
+    },
+    [cameraActive, startCamera]
   );
 
   // Attach stream once <video> mounts inside StudioCanvas
@@ -166,12 +255,21 @@ export function useCamera(onCaptureCanvas: (canvas: HTMLCanvasElement) => void):
   }, [captureFrameNow, clearCountdown, countdown, timerSec]);
 
   const handleSwitchCamera = useCallback(() => {
+    if (cameras.length > 1) {
+      const currentIdx = cameras.findIndex((c) => c.deviceId === selectedDeviceId);
+      const nextCamera = cameras[(currentIdx + 1 + cameras.length) % cameras.length];
+      if (nextCamera) {
+        void selectCamera(nextCamera.deviceId);
+        return;
+      }
+    }
+
     const next = facingMode === 'user' ? 'environment' : 'user';
     setFacingMode(next);
     if (cameraActive) {
-      startCamera(next);
+      void startCamera(next, '');
     }
-  }, [cameraActive, facingMode, startCamera]);
+  }, [cameraActive, cameras, facingMode, selectCamera, selectedDeviceId, startCamera]);
 
   const toggleMirror = useCallback(() => {
     setMirrorPreview((m) => !m);
@@ -186,10 +284,13 @@ export function useCamera(onCaptureCanvas: (canvas: HTMLCanvasElement) => void):
     cameraActive,
     cameraError,
     facingMode,
+    cameras,
+    selectedDeviceId,
     mirrorPreview,
     timerSec,
     countdown,
     startCamera,
+    selectCamera,
     stopCamera,
     handleShutterClick,
     handleSwitchCamera,

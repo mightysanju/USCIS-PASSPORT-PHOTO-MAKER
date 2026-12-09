@@ -662,6 +662,26 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
           <div className="w-full max-w-md space-y-2.5 text-center">
             <p className="text-xs text-[#a1a1a6]">{t.canvas.captureHint}</p>
 
+            {camera.cameras.length > 0 && (
+              <div className="flex justify-center">
+                <select
+                  aria-label={t.capture.selectCamera}
+                  value={camera.selectedDeviceId}
+                  onChange={(e) => void camera.selectCamera(e.target.value)}
+                  className="h-9 w-full max-w-[280px] rounded-lg border border-[#ededed]/12 bg-[#19191b] px-3 text-xs text-[#ededed] focus:border-[#ededed]/30 focus:outline-none"
+                >
+                  {camera.selectedDeviceId === '' && (
+                    <option value="">{t.capture.defaultCamera}</option>
+                  )}
+                  {camera.cameras.map((cam) => (
+                    <option key={cam.deviceId} value={cam.deviceId}>
+                      {cam.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center justify-center gap-2">
               <button
                 type="button"

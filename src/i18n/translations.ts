@@ -117,6 +117,8 @@ export interface TranslationDict {
     activeSubtitle: string;
     idleTitle: string;
     idleSubtitle: string;
+    selectCamera: string;
+    defaultCamera: string;
     openLiveCamera: string;
     uploadImage: string;
     useDemo: string;
@@ -437,6 +439,8 @@ export const TRANSLATIONS: Record<Lang, TranslationDict> = {
         activeSubtitle: 'Align your head inside the green oval and eyes inside the blue band',
         idleTitle: 'Capture with camera or upload a portrait',
         idleSubtitle: 'Drop a JPEG, PNG, or HEIC photo here, or start your live camera in the viewfinder',
+        selectCamera: 'Camera',
+        defaultCamera: 'Default camera',
         openLiveCamera: 'Open live camera',
         uploadImage: 'Upload image',
         useDemo: 'Use demo portrait',
@@ -813,6 +817,8 @@ export const TRANSLATIONS: Record<Lang, TranslationDict> = {
         activeSubtitle: 'Alinea tu cabeza dentro del óvalo verde y los ojos en la banda azul',
         idleTitle: 'Captura con cámara o sube un retrato',
         idleSubtitle: 'Arrastra una foto JPEG, PNG o HEIC aquí, o inicia la cámara en el visor',
+        selectCamera: 'Cámara',
+        defaultCamera: 'Cámara predeterminada',
         openLiveCamera: 'Abrir cámara en vivo',
         uploadImage: 'Subir imagen',
         useDemo: 'Usar retrato de ejemplo',

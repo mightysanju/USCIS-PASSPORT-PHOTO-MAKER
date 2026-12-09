@@ -45,6 +45,33 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
             <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#4cc38a]" />
           </div>
 
+          {camera.cameras.length > 0 && (
+            <div className="space-y-1 text-left">
+              <label
+                htmlFor="capture-camera-select-active"
+                className="block text-[11px] font-medium text-[#a1a1a6]"
+              >
+                {t.capture.selectCamera}
+              </label>
+              <select
+                id="capture-camera-select-active"
+                aria-label={t.capture.selectCamera}
+                value={camera.selectedDeviceId}
+                onChange={(e) => void camera.selectCamera(e.target.value)}
+                className="h-10 w-full rounded-lg border border-[#ededed]/12 bg-[#19191b] px-3 text-xs text-[#ededed] focus:border-[#ededed]/30 focus:outline-none"
+              >
+                {camera.selectedDeviceId === '' && (
+                  <option value="">{t.capture.defaultCamera}</option>
+                )}
+                {camera.cameras.map((cam) => (
+                  <option key={cam.deviceId} value={cam.deviceId}>
+                    {cam.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div className="flex gap-2">
             <button
               type="button"
@@ -100,6 +127,33 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
           )}
 
           <div className="mt-4 flex flex-col gap-2">
+            {camera.cameras.length > 0 && (
+              <div className="space-y-1 text-left">
+                <label
+                  htmlFor="capture-camera-select-idle"
+                  className="block text-[11px] font-medium text-[#a1a1a6]"
+                >
+                  {t.capture.selectCamera}
+                </label>
+                <select
+                  id="capture-camera-select-idle"
+                  aria-label={t.capture.selectCamera}
+                  value={camera.selectedDeviceId}
+                  onChange={(e) => void camera.selectCamera(e.target.value)}
+                  className="h-10 w-full rounded-lg border border-[#ededed]/12 bg-[#19191b] px-3 text-xs text-[#ededed] focus:border-[#ededed]/30 focus:outline-none"
+                >
+                  {camera.selectedDeviceId === '' && (
+                    <option value="">{t.capture.defaultCamera}</option>
+                  )}
+                  {camera.cameras.map((cam) => (
+                    <option key={cam.deviceId} value={cam.deviceId}>
+                      {cam.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             <button
               type="button"
               onClick={() => camera.startCamera()}
