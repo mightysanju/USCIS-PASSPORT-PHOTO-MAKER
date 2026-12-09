@@ -35,9 +35,11 @@ export const FaqSection: React.FC = () => {
                     }`}
                   />
                 </button>
-                {isOpen && (
-                  <div className="px-5 pb-5 text-sm leading-relaxed text-[#5e554a]">{item.a}</div>
-                )}
+                <div className="accordion-grid" data-open={isOpen ? 'true' : 'false'}>
+                  <div className="accordion-inner">
+                    <div className="px-5 pb-5 text-sm leading-relaxed text-[#5e554a]">{item.a}</div>
+                  </div>
+                </div>
               </div>
             );
           })}

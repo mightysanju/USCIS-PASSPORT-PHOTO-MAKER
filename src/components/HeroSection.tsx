@@ -14,16 +14,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenStudio }) => {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
           {/* Left Copy */}
-          <div className="lg:col-span-6 space-y-6">
+          <div className="lg:col-span-6 space-y-6 animate-fade-up">
             <h1 className="text-4xl font-medium tracking-[-0.025em] text-[#1f1b16] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.06]">
               {t.landing.heroHeadline}
             </h1>
 
-            <p className="max-w-xl text-lg leading-relaxed text-[#5e554a]">
+            <p className="max-w-xl text-lg leading-relaxed text-[#5e554a] animate-fade-up delay-1">
               {t.landing.heroSubhead}
             </p>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2 animate-fade-up delay-2">
               <button
                 type="button"
                 onClick={() => onOpenStudio()}
@@ -44,8 +44,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenStudio }) => {
           </div>
 
           {/* Right Product Moment: 2x2 in Passport Calibration Proof */}
-          <div className="lg:col-span-6">
-            <div className="warm-card rounded-2xl p-6 sm:p-8">
+          <div className="lg:col-span-6 animate-fade-up delay-1">
+            <div className="warm-card hover-lift rounded-2xl p-6 sm:p-8">
               <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#1f1b16]/10">
                 <span className="text-sm font-medium text-[#1f1b16]">{t.landing.proofTitle}</span>
                 <span className="font-mono text-xs tabular-nums text-[#5e554a] shrink-0">
@@ -111,9 +111,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenStudio }) => {
                         fill="none"
                         strokeLinecap="round"
                       />
-                      <line x1="176" y1="28" x2="176" y2="134" stroke="#16a34a" strokeWidth="1.25" />
-                      <line x1="170" y1="28" x2="182" y2="28" stroke="#16a34a" strokeWidth="1.25" />
-                      <line x1="170" y1="134" x2="182" y2="134" stroke="#16a34a" strokeWidth="1.25" />
+                      <g className="animate-caliper">
+                        <line x1="176" y1="28" x2="176" y2="134" stroke="#16a34a" strokeWidth="1.25" />
+                        <line x1="170" y1="28" x2="182" y2="28" stroke="#16a34a" strokeWidth="1.25" />
+                        <line x1="170" y1="134" x2="182" y2="134" stroke="#16a34a" strokeWidth="1.25" />
+                      </g>
                     </svg>
                   </div>
                 </div>

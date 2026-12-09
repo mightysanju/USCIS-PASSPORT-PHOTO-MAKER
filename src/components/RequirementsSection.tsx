@@ -1,13 +1,20 @@
 import React from 'react';
 import { Check, ExternalLink, X } from 'lucide-react';
+import { useInView } from '../hooks/useInView';
 import { useLanguage } from '../i18n/LanguageContext';
 
 export const RequirementsSection: React.FC = () => {
   const { t } = useLanguage();
+  const { ref, inView } = useInView();
 
   return (
     <section id="requirements" className="border-t border-[#1f1b16]/10 py-16 sm:py-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-8">
+      <div
+        ref={ref}
+        className={`mx-auto max-w-6xl px-4 sm:px-6 space-y-8 ${
+          inView ? 'animate-fade-up' : 'opacity-0'
+        }`}
+      >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2">
             <h2 className="text-2xl font-medium tracking-tight text-[#1f1b16] sm:text-3xl">
@@ -46,7 +53,7 @@ export const RequirementsSection: React.FC = () => {
 
         {/* Pass vs Reject Columns */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="warm-card rounded-2xl p-6">
+          <div className="warm-card hover-lift rounded-2xl p-6">
             <h3 className="text-lg font-medium text-[#1f1b16]">{t.landing.doTitle}</h3>
             <ul className="mt-4 space-y-3 text-sm text-[#5e554a]">
               {t.landing.doItems.map((item) => (
@@ -60,7 +67,7 @@ export const RequirementsSection: React.FC = () => {
             </ul>
           </div>
 
-          <div className="warm-card rounded-2xl p-6">
+          <div className="warm-card hover-lift rounded-2xl p-6">
             <h3 className="text-lg font-medium text-[#1f1b16]">{t.landing.dontTitle}</h3>
             <ul className="mt-4 space-y-3 text-sm text-[#5e554a]">
               {t.landing.dontItems.map((item) => (

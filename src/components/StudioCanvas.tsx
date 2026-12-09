@@ -63,6 +63,17 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
   const [compareBeforeAfter, setCompareBeforeAfter] = useState(false);
   const [splitPct, setSplitPct] = useState(50);
   const [circularPreview, setCircularPreview] = useState(false);
+  const [shutterFlash, setShutterFlash] = useState(false);
+  const prevSourceRef = useRef<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    if (sourceImage && sourceImage !== prevSourceRef.current) {
+      prevSourceRef.current = sourceImage;
+      setShutterFlash(true);
+      const timer = window.setTimeout(() => setShutterFlash(false), 280);
+      return () => window.clearTimeout(timer);
+    }
+  }, [sourceImage]);
 
   const previewW = 540;
   const previewH = Math.round(previewW / preset.aspectRatio);
@@ -240,7 +251,7 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
           style={{ aspectRatio: `${preset.aspectRatio}` }}
-          className={`relative h-[min(28dvh,220px)] w-auto max-w-full lg:h-auto lg:w-full lg:max-w-[380px] select-none overflow-hidden border border-[#ededed]/15 touch-none ${
+          className={`relative h-[min(39dvh,310px)] w-auto max-w-full lg:h-auto lg:w-full lg:max-w-[380px] select-none overflow-hidden border border-[#ededed]/15 touch-none ${
             !camera.cameraActive && sourceImage ? 'cursor-grab active:cursor-grabbing' : ''
           } ${circularPreview && !camera.cameraActive ? 'rounded-full' : 'rounded-xl'} ${
             isTransparent ? 'checker-bg' : 'bg-[#0f0f10]'
@@ -407,6 +418,10 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
               <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#ededed] border-t-transparent" />
               <span className="mt-2 text-xs font-medium text-[#ededed]">{t.canvas.segmenting}</span>
             </div>
+          )}
+
+          {shutterFlash && (
+            <div className="pointer-events-none absolute inset-0 z-30 bg-white animate-shutter-flash" />
           )}
         </div>
       </div>

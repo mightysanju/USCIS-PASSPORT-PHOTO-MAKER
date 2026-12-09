@@ -16,6 +16,7 @@ export interface TranslationDict {
   };
   landing: {
     title: string;
+    metaDescription: string;
     heroHeadline: string;
     heroSubhead: string;
     heroPrimaryCta: string;
@@ -50,6 +51,9 @@ export interface TranslationDict {
     footerDescPrefix: string;
     footerDescSuffix: string;
     footerRight: string;
+    privacyLink: string;
+    termsLink: string;
+    aboutLink: string;
   };
   studio: {
     titlePrefix: string;
@@ -168,6 +172,30 @@ export interface TranslationDict {
     exportingPng: string;
     downloadTransparentPng: string;
     downloadLosslessPng: string;
+    printSheetTitle: string;
+    printSheetSubtitle: string;
+    cutLinesLabel: string;
+    cutLinesOn: string;
+    cutLinesOff: string;
+    printSheetTip: string;
+  };
+  policies: {
+    lastUpdated: string;
+    privacy: {
+      title: string;
+      intro: string;
+      sections: Array<{ heading: string; body: string }>;
+    };
+    terms: {
+      title: string;
+      intro: string;
+      sections: Array<{ heading: string; body: string }>;
+    };
+    about: {
+      title: string;
+      intro: string;
+      sections: Array<{ heading: string; body: string }>;
+    };
   };
 }
 
@@ -186,6 +214,8 @@ export const TRANSLATIONS: Record<Lang, TranslationDict> = {
     },
     landing: {
       title: 'ClearPass Studio — USCIS & US Passport Photo Maker (2×2 in, ≤240 KB)',
+      metaDescription:
+        'Create USCIS, US Visa, and Passport-compliant 2×2 inch (600×600 to 1200×1200 px, ≤240 KB) photos in your browser using a phone or laptop camera. Non-distorting white background replacement, 4×6 printable sheet, travel.state.gov checks, and English/Spanish support.',
       heroHeadline: 'USCIS and US passport photos from your phone or laptop',
       heroSubhead:
         'Frame your portrait to official travel.state.gov proportions without stretching, replace uneven wall backgrounds with plain white, and export a JPEG under 240 KB on your own device.',
@@ -284,6 +314,9 @@ export const TRANSLATIONS: Record<Lang, TranslationDict> = {
       footerDescPrefix: 'Built referencing public',
       footerDescSuffix: 'photo specifications. Not affiliated with USCIS or the U.S. Department of State.',
       footerRight: 'On-device processing · Zero server uploads',
+      privacyLink: 'Privacy Policy',
+      termsLink: 'Terms',
+      aboutLink: 'About',
     },
     studio: {
       titlePrefix: 'Photo Studio',
@@ -455,6 +488,72 @@ export const TRANSLATIONS: Record<Lang, TranslationDict> = {
         exportingPng: 'Exporting PNG',
         downloadTransparentPng: 'Download transparent PNG',
         downloadLosslessPng: 'Download lossless PNG',
+        printSheetTitle: '4×6 Printable Sheet (6 Photos)',
+        printSheetSubtitle: '1800 × 1200 px · 300 DPI · Six 2×2 in prints',
+        cutLinesLabel: 'Cut guides',
+        cutLinesOn: 'On',
+        cutLinesOff: 'Off',
+        printSheetTip: 'Print as a standard 4×6 in photo at any pharmacy kiosk or home printer without scaling.',
+      },
+      policies: {
+        lastUpdated: 'Updated December 2026',
+        privacy: {
+          title: 'Privacy Policy',
+          intro:
+            'ClearPass Studio is designed so your passport, visa, and profile photos remain strictly private on your own device.',
+          sections: [
+            {
+              heading: '1. Zero Photo Uploads (100% On-Device Processing)',
+              body: 'All live camera streams, portrait uploads, MediaPipe background segmentation, framing adjustments, and JPEG/PNG exports execute locally inside your web browser. Your images are never transmitted to, stored on, or analyzed by our servers.',
+            },
+            {
+              heading: '2. Browser Storage & Language Preference',
+              body: 'ClearPass Studio stores only your active session language selection (English or Spanish) in browser session storage. No biometric templates or photo data are persisted after you close the tab.',
+            },
+            {
+              heading: '3. Google AdSense & Advertising Cookies',
+              body: 'When advertising is enabled, third-party vendors including Google use cookies (such as the DoubleClick cookie) to serve ads based on prior visits to this website or other websites. You may opt out of personalized advertising by visiting Google Ads Settings (adssettings.google.com) or aboutads.info.',
+            },
+            {
+              heading: '4. Official Guidelines & Contact',
+              body: 'This tool formats images according to publicly available U.S. Department of State (travel.state.gov) specifications. For questions or feedback, open an issue on the project GitHub repository.',
+            },
+          ],
+        },
+        terms: {
+          title: 'Terms of Service',
+          intro:
+            'By using ClearPass Studio, you agree to the following terms regarding image preparation and compliance.',
+          sections: [
+            {
+              heading: '1. Independent Utility — No Government Affiliation',
+              body: 'ClearPass Studio is an independent browser tool and is not affiliated with, endorsed by, or connected to USCIS, the U.S. Department of State, or any foreign government agency.',
+            },
+            {
+              heading: '2. Applicant Responsibility',
+              body: 'While ClearPass Studio enforces official pixel dimensions, aspect ratios, head/eye geometry guides, and ≤240 KB JPEG size limits, final acceptance of any passport or visa photo rests with the reviewing officer or portal. Always verify neutral expression, absence of eyeglasses, and even natural lighting.',
+            },
+            {
+              heading: '3. Availability & Warranty',
+              body: 'ClearPass Studio is provided free of charge on an "as is" basis without warranties of any kind.',
+            },
+          ],
+        },
+        about: {
+          title: 'About ClearPass Studio',
+          intro:
+            'ClearPass Studio helps applicants create compliant USCIS, US Visa, and Passport photos — plus clean professional profile pictures — directly from a phone or laptop camera.',
+          sections: [
+            {
+              heading: 'How It Works Technically',
+              body: 'Unlike upload-based photo apps, ClearPass Studio pairs WebRTC camera capture with client-side portrait segmentation and uniform 1:1 scaling so faces are never stretched or sent over the internet.',
+            },
+            {
+              heading: 'Support & Source Code',
+              body: 'ClearPass Studio is maintained openly on GitHub at github.com/mightysanju/USCIS-PASSPORT-PHOTO-MAKER.',
+            },
+          ],
+        },
       },
     },
   es: {
@@ -471,6 +570,8 @@ export const TRANSLATIONS: Record<Lang, TranslationDict> = {
     },
     landing: {
       title: 'ClearPass Studio — Fotos para USCIS y Pasaporte EE. UU. (2×2 pulg., ≤240 KB)',
+      metaDescription:
+        'Crea fotos para USCIS, Visa y Pasaporte de EE. UU. de 2×2 pulgadas (600×600 a 1200×1200 px, ≤240 KB) en tu navegador con cámara de teléfono o portátil. Cambio a fondo blanco sin deformación, lámina 4×6 para imprimir y soporte en inglés y español.',
       heroHeadline: 'Fotos para USCIS y pasaporte de EE. UU. desde tu teléfono o portátil',
       heroSubhead:
         'Encuadra tu retrato con las proporciones oficiales de travel.state.gov sin deformar el rostro, cambia paredes irregulares por fondo blanco liso y exporta un JPEG menor de 240 KB en tu propio dispositivo.',
@@ -569,6 +670,9 @@ export const TRANSLATIONS: Record<Lang, TranslationDict> = {
       footerDescPrefix: 'Creado usando las especificaciones públicas de',
       footerDescSuffix: 'No afiliado a USCIS ni al Departamento de Estado de EE. UU.',
       footerRight: 'Procesamiento local · Sin subidas a servidores',
+      privacyLink: 'Privacidad',
+      termsLink: 'Términos',
+      aboutLink: 'Acerca de',
     },
     studio: {
       titlePrefix: 'Estudio de Fotos',
@@ -740,6 +844,72 @@ export const TRANSLATIONS: Record<Lang, TranslationDict> = {
         exportingPng: 'Exportando PNG',
         downloadTransparentPng: 'Descargar PNG transparente',
         downloadLosslessPng: 'Descargar PNG sin pérdida',
+        printSheetTitle: 'Lámina Imprimible 4×6 (6 Fotos)',
+        printSheetSubtitle: '1800 × 1200 px · 300 DPI · Seis fotos de 2×2 pulg.',
+        cutLinesLabel: 'Guías de corte',
+        cutLinesOn: 'Sí',
+        cutLinesOff: 'No',
+        printSheetTip: 'Imprime como foto estándar de 4×6 pulgadas en farmacia o en casa sin ajustar escala.',
+      },
+      policies: {
+        lastUpdated: 'Actualizado en diciembre de 2026',
+        privacy: {
+          title: 'Política de Privacidad',
+          intro:
+            'ClearPass Studio está diseñado para que tus fotos de pasaporte, visa y perfil permanezcan estrictamente privadas en tu dispositivo.',
+          sections: [
+            {
+              heading: '1. Cero Subidas de Fotos (100% en tu Dispositivo)',
+              body: 'La cámara en vivo, carga de retratos, segmentación de fondo con MediaPipe, encuadre y exportación JPEG/PNG se ejecutan localmente en tu navegador. Tus imágenes nunca se envían ni se almacenan en servidores.',
+            },
+            {
+              heading: '2. Almacenamiento del Navegador e Idioma',
+              body: 'ClearPass Studio solo guarda tu idioma elegido durante la sesión (inglés o español). Ningún dato biométrico ni fotografía se conserva al cerrar la pestaña.',
+            },
+            {
+              heading: '3. Cookies de Publicidad y Google AdSense',
+              body: 'Cuando la publicidad está activa, proveedores externos incluido Google utilizan cookies para mostrar anuncios relevantes según visitas previas. Puedes desactivar la publicidad personalizada en la Configuración de anuncios de Google (adssettings.google.com) o aboutads.info.',
+            },
+            {
+              heading: '4. Guías Oficiales y Contacto',
+              body: 'Esta herramienta formatea imágenes según las especificaciones públicas del Departamento de Estado de EE. UU. (travel.state.gov). Para consultas, abre un issue en el repositorio de GitHub.',
+            },
+          ],
+        },
+        terms: {
+          title: 'Términos de Servicio',
+          intro:
+            'Al usar ClearPass Studio aceptas las siguientes condiciones sobre preparación y verificación de fotografías.',
+          sections: [
+            {
+              heading: '1. Herramienta Independiente — Sin Afiliación Gubernamental',
+              body: 'ClearPass Studio es una utilidad web independiente y no está afiliada ni respaldada por USCIS, el Departamento de Estado de EE. UU. ni ninguna agencia gubernamental.',
+            },
+            {
+              heading: '2. Responsabilidad del Solicitante',
+              body: 'Aunque ClearPass Studio aplica dimensiones en píxeles, proporción 1:1, guías de cabeza/ojos y el límite de 240 KB, la aprobación final depende del oficial o portal receptor. Verifica siempre expresión neutral, ausencia de anteojos e iluminación uniforme.',
+            },
+            {
+              heading: '3. Disponibilidad',
+              body: 'ClearPass Studio se ofrece de forma gratuita tal como está, sin garantías de ningún tipo.',
+            },
+          ],
+        },
+        about: {
+          title: 'Acerca de ClearPass Studio',
+          intro:
+            'ClearPass Studio ayuda a solicitantes a crear fotos compatibles con USCIS, visas y pasaportes de EE. UU., además de retratos profesionales, directo desde el teléfono o portátil.',
+          sections: [
+            {
+              heading: 'Cómo Funciona Técnicamente',
+              body: 'A diferencia de sitios que suben tus fotos a la nube, ClearPass Studio combina captura WebRTC con segmentación local en tu navegador y escala uniforme 1:1 para nunca deformar tu rostro.',
+            },
+            {
+              heading: 'Código Fuente y Soporte',
+              body: 'ClearPass Studio está publicado en GitHub en github.com/mightysanju/USCIS-PASSPORT-PHOTO-MAKER.',
+            },
+          ],
+        },
       },
     },
 };

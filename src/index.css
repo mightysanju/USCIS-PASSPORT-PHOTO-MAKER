@@ -9,7 +9,6 @@
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
-  /* Consistent focus ring for keyboard navigation */
   :focus-visible {
     outline: 2px solid #2563eb;
     outline-offset: 2px;
@@ -30,6 +29,15 @@
   background-color: #fdfbf7;
   border: 1px solid rgba(31, 27, 22, 0.08);
   box-shadow: 0 1px 2px rgba(31, 27, 22, 0.04);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  border-color: rgba(31, 27, 22, 0.16);
+  box-shadow: 0 8px 24px rgba(31, 27, 22, 0.06);
 }
 
 .warm-raised {
@@ -78,6 +86,11 @@ input[type='range'].studio-slider::-webkit-slider-thumb {
   border: 2px solid #141415;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
   cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+input[type='range'].studio-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
 }
 
 input[type='range'].studio-slider::-moz-range-thumb {
@@ -111,11 +124,98 @@ input[type='range'].studio-slider::-moz-range-thumb {
   scrollbar-width: none;
 }
 
+/* 60fps GPU-composited entrance & UI micro-animations */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes shutter-flash {
+  0% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes scan-caliper {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(0, 4px, 0);
+    opacity: 1;
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-panel-in {
+  animation: panel-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-shutter-flash {
+  animation: shutter-flash 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-caliper {
+  animation: scan-caliper 3.6s ease-in-out infinite;
+}
+
+.delay-1 {
+  animation-delay: 70ms;
+}
+
+.delay-2 {
+  animation-delay: 140ms;
+}
+
+.delay-3 {
+  animation-delay: 210ms;
+}
+
+/* Smooth FAQ accordion reveal */
+.accordion-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.accordion-grid[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+.accordion-inner {
+  overflow: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

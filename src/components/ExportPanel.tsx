@@ -40,6 +40,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
 }) => {
   const { t } = useLanguage();
   const [busyMode, setBusyMode] = useState<string | null>(null);
+  const [showCutLines, setShowCutLines] = useState(true);
   const [lastDownloadInfo, setLastDownloadInfo] = useState<string | null>(null);
 
   const bgOpt = resolveBackgroundOption(bgSettings);
@@ -66,7 +67,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
       });
 
       if (mode === 'sheet') {
-        const sheetBlob = await generatePrintSheet(offscreen);
+        const sheetBlob = await generatePrintSheet(offscreen, { showCutLines });
         const kb = Math.round(sheetBlob.size / 1024);
         triggerDownload(sheetBlob, `clearpass-${preset.id}-4x6-print-sheet.jpg`);
         setLastDownloadInfo(`4×6 JPEG (1800×1200 px, 6×, ${kb} KB)`);
@@ -121,6 +122,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
         </div>
       </div>
 
+      {/* Digital Downloads */}
       <div className="space-y-2">
         <button
           type="button"
@@ -162,25 +164,6 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
           </span>
         </button>
 
-        {preset.category !== 'profile' && (
-          <button
-            type="button"
-            disabled={!sourceImage || busyMode !== null}
-            onClick={() => handleExport('sheet')}
-            className="flex h-11 w-full items-center justify-between rounded-lg border border-[#ededed]/10 bg-[#232325] px-4 text-left text-xs font-medium text-[#ededed] hover:bg-[#2c2c2f] disabled:opacity-40 transition-colors duration-150 ease-unslop"
-          >
-            <span className="flex items-center gap-2">
-              <Grid3X3 className="h-4 w-4 text-[#a1a1a6]" strokeWidth={1.5} />
-              <span>
-                {busyMode === 'sheet'
-                  ? t.exportPanel.buildingSheet
-                  : t.exportPanel.downloadSheet}
-              </span>
-            </span>
-            <span className="font-mono tabular-nums text-[#a1a1a6]">300 DPI</span>
-          </button>
-        )}
-
         {preset.supportsTransparentExport && (
           <button
             type="button"
@@ -203,8 +186,68 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
         )}
       </div>
 
+      {/* Dedicated 4x6 Printable Sheet Card */}
+      <div className="rounded-xl border border-[#ededed]/12 bg-[#141415] p-3.5 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <div className="text-xs font-medium text-[#ededed]">{t.exportPanel.printSheetTitle}</div>
+            <div className="font-mono text-xs tabular-nums text-[#85858b]">
+              {t.exportPanel.printSheetSubtitle}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowCutLines((v) => !v)}
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-[#ededed]/10 bg-[#232325] px-2.5 text-xs font-medium text-[#ededed] hover:bg-[#2c2c2f] transition-colors duration-150 ease-unslop"
+          >
+            <span className="text-[#a1a1a6]">{t.exportPanel.cutLinesLabel}:</span>
+            <span className="font-mono">
+              {showCutLines ? t.exportPanel.cutLinesOn : t.exportPanel.cutLinesOff}
+            </span>
+          </button>
+        </div>
+
+        {/* Visual 3x2 4x6 Layout Preview */}
+        <div className="flex items-center gap-3">
+          <div
+            aria-hidden="true"
+            className="grid grid-cols-3 grid-rows-2 gap-0.5 rounded bg-white p-1 w-24 h-16 shrink-0 border border-[#ededed]/20"
+          >
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <div
+                key={idx}
+                className={`flex items-center justify-center bg-[#f1f5f9] ${
+                  showCutLines ? 'border border-[#cbd5e1]' : ''
+                }`}
+              >
+                <span className="h-2.5 w-2.5 rounded-full bg-[#94a3b8]" />
+              </div>
+            ))}
+          </div>
+          <p className="text-xs leading-relaxed text-[#a1a1a6]">{t.exportPanel.printSheetTip}</p>
+        </div>
+
+        <button
+          type="button"
+          disabled={!sourceImage || busyMode !== null || isTransparentSelected}
+          onClick={() => handleExport('sheet')}
+          className="flex h-11 w-full items-center justify-between rounded-lg border border-[#ededed]/15 bg-[#232325] px-4 text-left text-xs font-medium text-[#ededed] hover:bg-[#2c2c2f] active:scale-[0.98] disabled:opacity-40 transition-[background-color,transform] duration-150 ease-unslop"
+        >
+          <span className="flex items-center gap-2">
+            <Grid3X3 className="h-4 w-4 text-[#4cc38a]" strokeWidth={1.5} />
+            <span>
+              {busyMode === 'sheet'
+                ? t.exportPanel.buildingSheet
+                : t.exportPanel.downloadSheet}
+            </span>
+          </span>
+          <span className="font-mono tabular-nums text-[#4cc38a]">4×6 · 300 DPI</span>
+        </button>
+      </div>
+
       {lastDownloadInfo && (
-        <div className="flex items-center gap-2 rounded-lg border border-[#4cc38a]/35 bg-[#4cc38a]/10 px-3 py-2 text-xs text-[#ededed]">
+        <div className="animate-panel-in flex items-center gap-2 rounded-lg border border-[#4cc38a]/35 bg-[#4cc38a]/10 px-3 py-2 text-xs text-[#ededed]">
           <Check className="h-4 w-4 shrink-0 text-[#4cc38a]" strokeWidth={1.5} />
           <span>{lastDownloadInfo}</span>
         </div>

@@ -348,9 +348,13 @@ export async function exportUnderMaxBytes(
 
 /**
  * Generates an 1800x1200 px (4x6 inch @ 300 DPI) printable JPEG sheet
- * tiled with six 2x2 inch (600x600 px) photos and crisp cut marks.
+ * tiled with six 2x2 inch (600x600 px) photos and optional cut marks.
  */
-export async function generatePrintSheet(singlePhotoCanvas: HTMLCanvasElement): Promise<Blob> {
+export async function generatePrintSheet(
+  singlePhotoCanvas: HTMLCanvasElement,
+  options: { showCutLines?: boolean } = {}
+): Promise<Blob> {
+  const { showCutLines = true } = options;
   const sheet = document.createElement('canvas');
   sheet.width = 1800; // 6 in @ 300 DPI
   sheet.height = 1200; // 4 in @ 300 DPI
@@ -361,23 +365,25 @@ export async function generatePrintSheet(singlePhotoCanvas: HTMLCanvasElement): 
 
   const tileSize = 600; // 2 in @ 300 DPI
   const inset = 6; // subtle bleed margin inside each 600x600 cell
+  const maxInner = tileSize - inset * 2;
+  const scale = Math.min(maxInner / singlePhotoCanvas.width, maxInner / singlePhotoCanvas.height);
+  const drawW = singlePhotoCanvas.width * scale;
+  const drawH = singlePhotoCanvas.height * scale;
 
   for (let row = 0; row < 2; row++) {
     for (let col = 0; col < 3; col++) {
       const x = col * tileSize;
       const y = row * tileSize;
-      ctx.drawImage(
-        singlePhotoCanvas,
-        x + inset,
-        y + inset,
-        tileSize - inset * 2,
-        tileSize - inset * 2
-      );
+      const dx = x + (tileSize - drawW) / 2;
+      const dy = y + (tileSize - drawH) / 2;
 
-      // Subtle light-gray corner cut guides
-      ctx.strokeStyle = '#CBD5E1';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(x + 0.5, y + 0.5, tileSize - 1, tileSize - 1);
+      ctx.drawImage(singlePhotoCanvas, dx, dy, drawW, drawH);
+
+      if (showCutLines) {
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 0.5, y + 0.5, tileSize - 1, tileSize - 1);
+      }
     }
   }
 

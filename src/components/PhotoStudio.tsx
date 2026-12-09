@@ -390,7 +390,7 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
       {/* Main App Shell: Pinned Stage + Scrollable Options */}
       <div className="flex-1 min-h-0 flex flex-col gap-2 overflow-hidden lg:mt-4 lg:grid lg:grid-cols-12 lg:gap-4 lg:overflow-visible">
         <div className="shrink-0 lg:col-span-7">
-          <div className="studio-card rounded-xl p-2.5 sm:p-4 lg:p-6">
+          <div className="studio-card rounded-xl p-2 sm:p-4 lg:p-6">
             <StudioCanvas
               sourceImage={sourceImage}
               preset={preset}
@@ -467,6 +467,7 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
             data-testid="studio-options-scroll"
             className="flex-1 min-h-0 overflow-y-auto overscroll-contain studio-card rounded-xl p-3.5 lg:flex-none lg:overflow-visible lg:p-5"
           >
+            <div key={activeTab} className="animate-panel-in">
             {activeTab === 'capture' && (
               <CameraCapture
                 camera={camera}
@@ -627,6 +628,7 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
                 estimatedKB={complianceReport.estimatedKB}
               />
             )}
+            </div>
           </div>
 
           <div className="hidden lg:flex studio-card items-center justify-between gap-3 rounded-xl px-4 py-3">

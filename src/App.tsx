@@ -2,11 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { PHOTO_PRESETS } from './config/presets';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { LandingPage } from './pages/LandingPage';
+import { PolicyKind, PolicyPage } from './pages/PolicyPage';
 import { StudioPage } from './pages/StudioPage';
 import { PresetId } from './types/photo';
 
 interface RouteState {
-  isStudio: boolean;
+  page: 'landing' | 'studio' | PolicyKind;
   search: string;
 }
 
@@ -17,24 +18,40 @@ function parseRoute(): RouteState {
     const qIdx = raw.indexOf('?');
     const hashPath = qIdx >= 0 ? raw.slice(0, qIdx) : raw;
     const hashSearch = qIdx >= 0 ? raw.slice(qIdx) : '';
-    return {
-      isStudio: hashPath.startsWith('/studio'),
-      search: hashSearch,
-    };
+
+    if (hashPath.startsWith('/studio')) return { page: 'studio', search: hashSearch };
+    if (hashPath.startsWith('/privacy')) return { page: 'privacy', search: hashSearch };
+    if (hashPath.startsWith('/terms')) return { page: 'terms', search: hashSearch };
+    if (hashPath.startsWith('/about')) return { page: 'about', search: hashSearch };
+    return { page: 'landing', search: hashSearch };
   }
 
-  return {
-    isStudio:
-      window.location.pathname.endsWith('/studio') || window.location.pathname === '/studio',
-    search: window.location.search,
-  };
+  const path = window.location.pathname;
+  if (path.endsWith('/studio') || path === '/studio') {
+    return { page: 'studio', search: window.location.search };
+  }
+  if (path.endsWith('/privacy') || path === '/privacy') {
+    return { page: 'privacy', search: window.location.search };
+  }
+  if (path.endsWith('/terms') || path === '/terms') {
+    return { page: 'terms', search: window.location.search };
+  }
+  if (path.endsWith('/about') || path === '/about') {
+    return { page: 'about', search: window.location.search };
+  }
+  return { page: 'landing', search: window.location.search };
 }
 
 function AppRouter() {
   const [route, setRoute] = useState<RouteState>(parseRoute);
 
   useEffect(() => {
-    const onRouteChange = () => setRoute(parseRoute());
+    const onRouteChange = () => {
+      setRoute(parseRoute());
+      if (!window.location.hash.startsWith('#requirements') && !window.location.hash.startsWith('#how-it-works') && !window.location.hash.startsWith('#faq')) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    };
     window.addEventListener('hashchange', onRouteChange);
     window.addEventListener('popstate', onRouteChange);
     return () => {
@@ -53,7 +70,7 @@ function AppRouter() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  if (route.isStudio) {
+  if (route.page === 'studio') {
     const params = new URLSearchParams(route.search);
     const presetParam = params.get('preset') as PresetId | null;
     const validPresetId: PresetId =
@@ -67,6 +84,16 @@ function AppRouter() {
         autoDemo={autoDemo}
         autoCamera={autoCamera}
         onNavigateHome={handleNavigateHome}
+      />
+    );
+  }
+
+  if (route.page === 'privacy' || route.page === 'terms' || route.page === 'about') {
+    return (
+      <PolicyPage
+        kind={route.page}
+        onNavigateHome={handleNavigateHome}
+        onNavigateStudio={() => handleOpenStudio()}
       />
     );
   }

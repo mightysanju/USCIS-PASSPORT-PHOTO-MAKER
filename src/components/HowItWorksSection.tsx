@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
+import { useInView } from '../hooks/useInView';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface HowItWorksSectionProps {
@@ -8,10 +9,16 @@ interface HowItWorksSectionProps {
 
 export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({ onOpenStudio }) => {
   const { t } = useLanguage();
+  const { ref, inView } = useInView();
 
   return (
     <section id="how-it-works" className="border-t border-[#1f1b16]/10 py-16 sm:py-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-12">
+      <div
+        ref={ref}
+        className={`mx-auto max-w-6xl px-4 sm:px-6 space-y-12 ${
+          inView ? 'animate-fade-up' : 'opacity-0'
+        }`}
+      >
         <div className="max-w-2xl space-y-2">
           <h2 className="text-2xl font-medium tracking-tight text-[#1f1b16] sm:text-3xl">
             {t.landing.howTitle}
@@ -21,7 +28,7 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({ onOpenStud
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {t.landing.steps.map((item) => (
-            <article key={item.step} className="warm-card rounded-2xl p-6">
+            <article key={item.step} className="warm-card hover-lift rounded-2xl p-6">
               <div className="font-mono text-xs font-medium tabular-nums text-[#7b7266]">
                 {item.step}
               </div>

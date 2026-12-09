@@ -27,7 +27,18 @@ export const Footer: React.FC = () => {
           </p>
         </div>
 
-        <div className="text-left sm:text-right">
+        <div className="flex flex-col items-start sm:items-end gap-2">
+          <nav aria-label="Legal and policy links" className="flex flex-wrap items-center gap-4">
+            <a href="#/privacy" className="text-[#5e554a] hover:text-[#1f1b16] transition-colors">
+              {t.landing.privacyLink}
+            </a>
+            <a href="#/terms" className="text-[#5e554a] hover:text-[#1f1b16] transition-colors">
+              {t.landing.termsLink}
+            </a>
+            <a href="#/about" className="text-[#5e554a] hover:text-[#1f1b16] transition-colors">
+              {t.landing.aboutLink}
+            </a>
+          </nav>
           <p>{t.landing.footerRight}</p>
         </div>
       </div>
