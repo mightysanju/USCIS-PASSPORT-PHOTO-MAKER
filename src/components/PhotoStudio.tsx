@@ -1,0 +1,693 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Camera,
+  CheckCircle2,
+  Download,
+  Globe,
+  Layers,
+  LucideIcon,
+  Sliders,
+  UserCircle2,
+} from 'lucide-react';
+import { PHOTO_PRESETS } from '../config/presets';
+import { useCamera } from '../hooks/useCamera';
+import {
+  BackgroundSettings,
+  ManualChecklistState,
+  PresetCategory,
+  PresetId,
+  TransformState,
+} from '../types/photo';
+import { segmentAndDetectPortrait, SegmentationOutput } from '../utils/aiSegmentation';
+import {
+  analyzeCompliance,
+  computeAutoFrameTransform,
+  DEFAULT_BACKGROUND_SETTINGS,
+  DEFAULT_TRANSFORM,
+  exportUnderMaxBytes,
+  renderPassportCanvas,
+} from '../utils/imageEngine';
+import { BackgroundControls } from './BackgroundControls';
+import { CameraCapture } from './CameraCapture';
+import { CompliancePanel } from './CompliancePanel';
+import { ExportPanel } from './ExportPanel';
+import { StudioCanvas } from './StudioCanvas';
+
+type StudioTab = 'capture' | 'background' | 'frame' | 'checks' | 'export';
+
+interface PhotoStudioProps {
+  activePresetId: PresetId;
+  onSelectPreset: (id: PresetId) => void;
+  externalSourceImage: HTMLImageElement | null;
+  cameraAutoStartSignal: number;
+  onComplianceSummaryChange?: (score: number, status: 'ready' | 'review' | 'action-needed') => void;
+  openExportSignal?: number;
+}
+
+export const PhotoStudio: React.FC<PhotoStudioProps> = ({
+  activePresetId,
+  onSelectPreset,
+  externalSourceImage,
+  cameraAutoStartSignal,
+  onComplianceSummaryChange,
+  openExportSignal,
+}) => {
+  const preset = PHOTO_PRESETS[activePresetId];
+
+  const [sourceImage, setSourceImage] = useState<HTMLImageElement | null>(null);
+  const [segmentation, setSegmentation] = useState<SegmentationOutput | null>(null);
+  const [isSegmenting, setIsSegmenting] = useState(false);
+
+  const [transform, setTransform] = useState<TransformState>(DEFAULT_TRANSFORM);
+  const [bgSettings, setBgSettings] = useState<BackgroundSettings>(DEFAULT_BACKGROUND_SETTINGS);
+  const [activeTab, setActiveTab] = useState<StudioTab>('capture');
+  const [estimatedBytes, setEstimatedBytes] = useState(95 * 1024);
+
+  const [manualChecklist, setManualChecklist] = useState<ManualChecklistState>({
+    noGlasses: true,
+    neutralExpression: true,
+    recentSixMonths: true,
+    noHatsOrUniforms: true,
+  });
+
+  const hiddenUploadRef = useRef<HTMLInputElement | null>(null);
+
+  const processLoadedImage = useCallback(
+    async (img: HTMLImageElement, targetPreset = preset) => {
+      setSourceImage(img);
+      setIsSegmenting(true);
+      setActiveTab('background');
+
+      try {
+        const seg = await segmentAndDetectPortrait(img);
+        setSegmentation(seg);
+        const autoTx = computeAutoFrameTransform(
+          img.naturalWidth,
+          img.naturalHeight,
+          targetPreset,
+          seg.face
+        );
+        setTransform(autoTx);
+      } finally {
+        setIsSegmenting(false);
+      }
+    },
+    [preset]
+  );
+
+  const handleCaptureCanvas = useCallback(
+    (canvas: HTMLCanvasElement) => {
+      const img = new Image();
+      img.onload = () => processLoadedImage(img, preset);
+      img.src = canvas.toDataURL('image/png');
+    },
+    [preset, processLoadedImage]
+  );
+
+  const camera = useCamera(handleCaptureCanvas);
+
+  useEffect(() => {
+    if (externalSourceImage) {
+      camera.stopCamera();
+      processLoadedImage(externalSourceImage, preset);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalSourceImage]);
+
+  useEffect(() => {
+    if (cameraAutoStartSignal > 0) {
+      setActiveTab('capture');
+      camera.startCamera();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cameraAutoStartSignal]);
+
+  useEffect(() => {
+    if (openExportSignal && openExportSignal > 0) {
+      setActiveTab('export');
+    }
+  }, [openExportSignal]);
+
+  const handlePresetSwitch = (nextId: PresetId) => {
+    onSelectPreset(nextId);
+    const nextPreset = PHOTO_PRESETS[nextId];
+
+    if (nextPreset.requiresWhiteBg) {
+      setBgSettings((prev) => ({
+        ...prev,
+        selectedOptionId: prev.selectedOptionId === 'off-white' ? 'off-white' : 'pure-white',
+      }));
+    }
+
+    if (sourceImage && segmentation) {
+      setTransform(
+        computeAutoFrameTransform(
+          sourceImage.naturalWidth,
+          sourceImage.naturalHeight,
+          nextPreset,
+          segmentation.face
+        )
+      );
+    }
+  };
+
+  const handleCategorySwitch = (cat: PresetCategory) => {
+    if (cat === 'uscis') handlePresetSwitch('uscis');
+    else if (cat === 'profile') handlePresetSwitch('profile-linkedin');
+    else handlePresetSwitch('uk-eu');
+  };
+
+  const handleUploadFile = (file: File) => {
+    camera.stopCamera();
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') return;
+      const img = new Image();
+      img.onload = () => processLoadedImage(img, preset);
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleDemoClick = () => {
+    camera.stopCamera();
+    import('../utils/imageEngine').then(({ createDemoPortraitDataUrl }) => {
+      const img = new Image();
+      img.onload = () => processLoadedImage(img, preset);
+      img.src = createDemoPortraitDataUrl();
+    });
+  };
+
+  useEffect(() => {
+    if (!sourceImage) return;
+    const timer = window.setTimeout(async () => {
+      try {
+        const probe = document.createElement('canvas');
+        renderPassportCanvas({
+          canvas: probe,
+          sourceImage,
+          width: preset.standardWidth,
+          height: preset.standardHeight,
+          preset,
+          transform,
+          bgSettings,
+          segmentation,
+        });
+        const res = await exportUnderMaxBytes(probe, preset.maxFileSizeKB, 'image/jpeg');
+        setEstimatedBytes(res.sizeBytes);
+      } catch {
+        // Ignore probe errors
+      }
+    }, 280);
+    return () => window.clearTimeout(timer);
+  }, [sourceImage, preset, transform, bgSettings, segmentation]);
+
+  const complianceReport = useMemo(
+    () =>
+      analyzeCompliance({
+        sourceImage,
+        preset,
+        transform,
+        bgSettings,
+        face: segmentation?.face ?? null,
+        estimatedBytes,
+      }),
+    [sourceImage, preset, transform, bgSettings, segmentation, estimatedBytes]
+  );
+
+  useEffect(() => {
+    onComplianceSummaryChange?.(complianceReport.score, complianceReport.overallStatus);
+  }, [complianceReport.score, complianceReport.overallStatus, onComplianceSummaryChange]);
+
+  const presetsInCategory = Object.values(PHOTO_PRESETS).filter(
+    (p) => p.category === preset.category
+  );
+
+  const tabs: Array<{
+    id: StudioTab;
+    label: string;
+    icon: LucideIcon;
+  }> = [
+    { id: 'capture', label: 'Capture', icon: Camera },
+    { id: 'background', label: 'Backdrop', icon: Layers },
+    { id: 'frame', label: 'Frame', icon: Sliders },
+    { id: 'checks', label: 'Checks', icon: CheckCircle2 },
+    { id: 'export', label: 'Download', icon: Download },
+  ];
+
+  return (
+    <div className="mx-auto flex w-full max-w-[1440px] flex-1 min-h-0 flex-col px-3 pt-2 pb-0 lg:block lg:px-6 lg:py-6 lg:pb-8">
+      <input
+        ref={hiddenUploadRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/heic"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) handleUploadFile(f);
+          e.target.value = '';
+        }}
+      />
+
+      {/* Mobile Compact Single-Row Mode Strip */}
+      <div className="shrink-0 flex items-center gap-1.5 overflow-x-auto pb-2 no-scrollbar lg:hidden">
+        <button
+          type="button"
+          onClick={() => handleCategorySwitch('uscis')}
+          className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
+            preset.category === 'uscis'
+              ? 'border-[#ededed]/25 bg-[#ededed] text-[#0f0f10]'
+              : 'border-[#ededed]/10 bg-[#19191b] text-[#a1a1a6]'
+          }`}
+        >
+          <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+          <span>USCIS</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleCategorySwitch('profile')}
+          className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
+            preset.category === 'profile'
+              ? 'border-[#ededed]/25 bg-[#ededed] text-[#0f0f10]'
+              : 'border-[#ededed]/10 bg-[#19191b] text-[#a1a1a6]'
+          }`}
+        >
+          <UserCircle2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+          <span>Profile Pic</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleCategorySwitch('global-id')}
+          className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
+            preset.category === 'global-id'
+              ? 'border-[#ededed]/25 bg-[#ededed] text-[#0f0f10]'
+              : 'border-[#ededed]/10 bg-[#19191b] text-[#a1a1a6]'
+          }`}
+        >
+          <Globe className="h-3.5 w-3.5" strokeWidth={1.5} />
+          <span>Global IDs</span>
+        </button>
+
+        {presetsInCategory.length > 1 && (
+          <div className="flex shrink-0 items-center gap-1.5 pl-1 border-l border-[#ededed]/10">
+            {presetsInCategory.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handlePresetSwitch(item.id)}
+                className={`h-8 shrink-0 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
+                  item.id === preset.id
+                    ? 'border-[#3b82f6] bg-[#232325] text-[#ededed]'
+                    : 'border-[#ededed]/8 bg-[#19191b] text-[#a1a1a6]'
+                }`}
+              >
+                {item.shortLabel}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Desktop Preset & Mode Bar */}
+      <div className="hidden lg:flex studio-card rounded-xl p-4 flex-row items-center justify-between gap-4">
+        <div>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-lg font-medium text-[#ededed]">{preset.name}</h1>
+            <span className="font-mono text-xs tabular-nums text-[#85858b]">
+              {preset.printSizeLabel}
+            </span>
+          </div>
+          <p className="mt-0.5 text-xs text-[#a1a1a6]">{preset.description}</p>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => handleCategorySwitch('uscis')}
+            className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
+              preset.category === 'uscis'
+                ? 'border-[#ededed]/25 bg-[#ededed] text-[#0f0f10]'
+                : 'border-[#ededed]/10 bg-[#232325] text-[#ededed] hover:bg-[#2c2c2f]'
+            }`}
+          >
+            <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} />
+            <span>USCIS / US Visa</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleCategorySwitch('profile')}
+            className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
+              preset.category === 'profile'
+                ? 'border-[#ededed]/25 bg-[#ededed] text-[#0f0f10]'
+                : 'border-[#ededed]/10 bg-[#232325] text-[#ededed] hover:bg-[#2c2c2f]'
+            }`}
+          >
+            <UserCircle2 className="h-4 w-4" strokeWidth={1.5} />
+            <span>Pro Profile Pic</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleCategorySwitch('global-id')}
+            className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
+              preset.category === 'global-id'
+                ? 'border-[#ededed]/25 bg-[#ededed] text-[#0f0f10]'
+                : 'border-[#ededed]/10 bg-[#232325] text-[#ededed] hover:bg-[#2c2c2f]'
+            }`}
+          >
+            <Globe className="h-4 w-4" strokeWidth={1.5} />
+            <span>Global IDs</span>
+          </button>
+        </div>
+      </div>
+
+      {presetsInCategory.length > 1 && (
+        <div className="hidden lg:flex mt-3 flex-wrap items-center gap-2">
+          <span className="text-xs text-[#85858b]">Format</span>
+          {presetsInCategory.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handlePresetSwitch(item.id)}
+              className={`h-8 rounded-md border px-3 text-xs font-medium transition-colors duration-150 ease-unslop ${
+                item.id === preset.id
+                  ? 'border-[#3b82f6] bg-[#232325] text-[#ededed]'
+                  : 'border-[#ededed]/8 bg-[#19191b] text-[#a1a1a6] hover:text-[#ededed]'
+              }`}
+            >
+              {item.shortLabel}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Main App Shell: Pinned Stage (Top on Mobile) + Scrollable Options */}
+      <div className="flex-1 min-h-0 flex flex-col gap-2 overflow-hidden lg:mt-4 lg:grid lg:grid-cols-12 lg:gap-4 lg:overflow-visible">
+        {/* Pinned Darkroom Stage (stays on screen at all times on mobile) */}
+        <div className="shrink-0 lg:col-span-7">
+          <div className="studio-card rounded-xl p-2.5 sm:p-4 lg:p-6">
+            <StudioCanvas
+              sourceImage={sourceImage}
+              preset={preset}
+              transform={transform}
+              bgSettings={bgSettings}
+              segmentation={segmentation}
+              isSegmenting={isSegmenting}
+              camera={camera}
+              onTriggerUpload={() => hiddenUploadRef.current?.click()}
+              onTryDemo={handleDemoClick}
+              onChangeTransform={setTransform}
+              onAutoFrame={() => {
+                if (!sourceImage) return;
+                setTransform(
+                  computeAutoFrameTransform(
+                    sourceImage.naturalWidth,
+                    sourceImage.naturalHeight,
+                    preset,
+                    segmentation?.face ?? null
+                  )
+                );
+              }}
+              onResetTransform={() => setTransform(DEFAULT_TRANSFORM)}
+            />
+
+            {!camera.cameraActive && sourceImage && (
+              <div className="hidden lg:flex mt-4 flex-wrap items-center justify-between gap-2 border-t border-[#ededed]/8 pt-3 text-xs text-[#85858b]">
+                <span>Drag portrait to pan · Use slider for uniform zoom</span>
+                <div className="flex items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => camera.startCamera()}
+                    className="font-medium text-[#ededed] hover:underline"
+                  >
+                    Retake with camera
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => hiddenUploadRef.current?.click()}
+                    className="font-medium text-[#ededed] hover:underline"
+                  >
+                    Replace photo
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Inspector Panel (Scrolls internally on mobile while image stays pinned) */}
+        <div className="flex-1 min-h-0 flex flex-col overflow-hidden lg:col-span-5 lg:block lg:overflow-visible lg:space-y-4">
+          {/* Desktop Tab Bar */}
+          <div className="hidden lg:grid grid-cols-5 gap-1 rounded-xl border border-[#ededed]/8 bg-[#0f0f10] p-1">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex h-9 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-medium transition-colors duration-150 ease-unslop ${
+                    active
+                      ? 'bg-[#232325] text-[#ededed]'
+                      : 'text-[#a1a1a6] hover:text-[#ededed]'
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            data-testid="studio-options-scroll"
+            className="flex-1 min-h-0 overflow-y-auto overscroll-contain studio-card rounded-xl p-3.5 lg:flex-none lg:overflow-visible lg:p-5"
+          >
+            {activeTab === 'capture' && (
+              <CameraCapture
+                camera={camera}
+                onUploadFile={handleUploadFile}
+                onTryDemo={handleDemoClick}
+              />
+            )}
+
+            {activeTab === 'background' && (
+              <BackgroundControls
+                preset={preset}
+                bgSettings={bgSettings}
+                engineType={segmentation?.engine ?? null}
+                onChangeBg={setBgSettings}
+              />
+            )}
+
+            {activeTab === 'frame' && (
+              <div className="space-y-4">
+                <div className="rounded-lg border border-[#ededed]/8 bg-[#141415] px-3.5 py-2.5 text-xs text-[#a1a1a6]">
+                  Framing enforces uniform 1:1 scaling so facial proportions are never distorted.
+                </div>
+
+                <div className="space-y-3">
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#a1a1a6]">Straighten / rotation</span>
+                      <span className="font-mono tabular-nums text-[#ededed]">
+                        {transform.rotation}°
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={-10}
+                      max={10}
+                      step={0.5}
+                      value={transform.rotation}
+                      onChange={(e) =>
+                        setTransform((p) => ({ ...p, rotation: Number(e.target.value) }))
+                      }
+                      className="studio-slider w-full"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#a1a1a6]">
+                        Exposure {preset.category === 'uscis' ? '(natural range)' : ''}
+                      </span>
+                      <span className="font-mono tabular-nums text-[#ededed]">
+                        {transform.brightness > 0
+                          ? `+${transform.brightness}`
+                          : transform.brightness}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={preset.category === 'uscis' ? -12 : -20}
+                      max={preset.category === 'uscis' ? 12 : 20}
+                      step={1}
+                      value={transform.brightness}
+                      onChange={(e) =>
+                        setTransform((p) => ({ ...p, brightness: Number(e.target.value) }))
+                      }
+                      className="studio-slider w-full"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#a1a1a6]">Contrast</span>
+                      <span className="font-mono tabular-nums text-[#ededed]">
+                        {transform.contrast > 0 ? `+${transform.contrast}` : transform.contrast}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={preset.category === 'uscis' ? -10 : -20}
+                      max={preset.category === 'uscis' ? 10 : 20}
+                      step={1}
+                      value={transform.contrast}
+                      onChange={(e) =>
+                        setTransform((p) => ({ ...p, contrast: Number(e.target.value) }))
+                      }
+                      className="studio-slider w-full"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#a1a1a6]">White balance</span>
+                      <span className="font-mono tabular-nums text-[#ededed]">
+                        {transform.warmth > 0 ? `+${transform.warmth}` : transform.warmth}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={preset.category === 'uscis' ? -8 : -15}
+                      max={preset.category === 'uscis' ? 8 : 15}
+                      step={1}
+                      value={transform.warmth}
+                      onChange={(e) =>
+                        setTransform((p) => ({ ...p, warmth: Number(e.target.value) }))
+                      }
+                      className="studio-slider w-full"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!sourceImage) return;
+                      setTransform(
+                        computeAutoFrameTransform(
+                          sourceImage.naturalWidth,
+                          sourceImage.naturalHeight,
+                          preset,
+                          segmentation?.face ?? null
+                        )
+                      );
+                    }}
+                    disabled={!sourceImage}
+                    className="h-11 flex-1 rounded-lg bg-[#ededed] px-4 text-xs font-medium text-[#0f0f10] hover:bg-white disabled:opacity-40 transition-colors duration-150 ease-unslop"
+                  >
+                    Auto-center head
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTransform(DEFAULT_TRANSFORM)}
+                    className="h-11 rounded-lg border border-[#ededed]/10 bg-[#232325] px-4 text-xs font-medium text-[#ededed] hover:bg-[#2c2c2f] transition-colors duration-150 ease-unslop"
+                  >
+                    Reset
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'checks' && (
+              <CompliancePanel
+                preset={preset}
+                report={complianceReport}
+                manualChecklist={manualChecklist}
+                onToggleChecklist={(key) =>
+                  setManualChecklist((prev) => ({ ...prev, [key]: !prev[key] }))
+                }
+              />
+            )}
+
+            {activeTab === 'export' && (
+              <ExportPanel
+                sourceImage={sourceImage}
+                preset={preset}
+                transform={transform}
+                bgSettings={bgSettings}
+                segmentation={segmentation}
+                estimatedKB={complianceReport.estimatedKB}
+              />
+            )}
+          </div>
+
+          {/* Desktop Summary Bar (hidden on mobile since score & Download live in mobile header) */}
+          <div className="hidden lg:flex studio-card items-center justify-between gap-3 rounded-xl px-4 py-3">
+            <div className="flex items-center gap-2.5 text-xs">
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  complianceReport.overallStatus === 'ready'
+                    ? 'bg-[#4cc38a]'
+                    : complianceReport.overallStatus === 'review'
+                    ? 'bg-[#ededed]'
+                    : 'bg-[#85858b]'
+                }`}
+              />
+              <span className="font-mono tabular-nums text-[#ededed]">
+                Compliance {complianceReport.score}%
+              </span>
+              {complianceReport.headHeightPct !== null && (
+                <span className="font-mono tabular-nums text-[#85858b]">
+                  · Head {Math.round(complianceReport.headHeightPct * 100)}%
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('export')}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#ededed] px-3.5 text-xs font-medium text-[#0f0f10] hover:bg-white transition-colors duration-150 ease-unslop"
+            >
+              <Download className="h-4 w-4" strokeWidth={1.5} />
+              <span>Export</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Bottom App Navigation Bar (flush inside 100dvh flex shell) */}
+      <nav
+        aria-label="Studio tools"
+        className="shrink-0 -mx-3 mt-2 border-t border-[#ededed]/10 bg-[#0f0f10] pb-[env(safe-area-inset-bottom)] lg:hidden"
+      >
+        <div className="grid grid-cols-5">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex h-14 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-150 ease-unslop ${
+                  active ? 'text-[#ededed]' : 'text-[#85858b]'
+                }`}
+              >
+                <Icon className="h-4 w-4" strokeWidth={1.5} />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+};

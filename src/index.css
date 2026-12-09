@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  /* Consistent focus ring for keyboard navigation */
+  :focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Warm archival paper landing theme */
+.theme-warm {
+  background-color: #f7f4ee;
+  color: #1f1b16;
+}
+
+.warm-card {
+  background-color: #fdfbf7;
+  border: 1px solid rgba(31, 27, 22, 0.08);
+  box-shadow: 0 1px 2px rgba(31, 27, 22, 0.04);
+}
+
+.warm-raised {
+  background-color: #efe9df;
+  border: 1px solid rgba(31, 27, 22, 0.08);
+}
+
+/* Neutral graphite darkroom studio theme */
+.theme-studio {
+  background-color: #141415;
+  color: #ededed;
+}
+
+.studio-deep {
+  background-color: #0f0f10;
+  border-color: rgba(237, 237, 237, 0.08);
+}
+
+.studio-card {
+  background-color: #19191b;
+  border: 1px solid rgba(237, 237, 237, 0.08);
+}
+
+.studio-raised {
+  background-color: #232325;
+  border: 1px solid rgba(237, 237, 237, 0.08);
+}
+
+/* Range Sliders (Studio darkroom) */
+input[type='range'].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(237, 237, 237, 0.14);
+  outline: none;
+}
+
+input[type='range'].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #ededed;
+  border: 2px solid #141415;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+input[type='range'].studio-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #ededed;
+  border: 2px solid #141415;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+/* Checkerboard preview for transparent PNG background */
+.checker-bg {
+  background-color: #1c1c1e;
+  background-image:
+    linear-gradient(45deg, #2a2a2d 25%, transparent 25%),
+    linear-gradient(-45deg, #2a2a2d 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #2a2a2d 75%),
+    linear-gradient(-45deg, transparent 75%, #2a2a2d 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
