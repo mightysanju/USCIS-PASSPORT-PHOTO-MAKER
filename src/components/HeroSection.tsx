@@ -15,11 +15,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenStudio }) => {
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
           {/* Left Copy */}
           <div className="lg:col-span-6 space-y-6 animate-fade-up">
-            <h1 className="text-4xl font-medium tracking-[-0.025em] text-[#1f1b16] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.06]">
+            <h1 className="text-4xl font-medium tracking-[-0.025em] text-[#ededed] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.06]">
               {t.landing.heroHeadline}
             </h1>
 
-            <p className="max-w-xl text-lg leading-relaxed text-[#5e554a] animate-fade-up delay-1">
+            <p className="max-w-xl text-lg leading-relaxed text-[#a1a1a6] animate-fade-up delay-1">
               {t.landing.heroSubhead}
             </p>
 
@@ -27,7 +27,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenStudio }) => {
               <button
                 type="button"
                 onClick={() => onOpenStudio()}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#1d4ed8] px-6 text-sm font-medium text-white hover:bg-[#1e40af] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#ededed] px-6 text-sm font-medium text-[#0f0f10] hover:bg-white active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop"
               >
                 <span>{t.landing.heroPrimaryCta}</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
@@ -36,30 +36,30 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenStudio }) => {
               <button
                 type="button"
                 onClick={() => onOpenStudio('demo=1')}
-                className="inline-flex h-12 items-center justify-center rounded-lg border border-[#1f1b16]/12 bg-[#fdfbf7] px-5 text-sm font-medium text-[#1f1b16] hover:bg-[#efe9df] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop"
+                className="inline-flex h-12 items-center justify-center rounded-lg border border-[#ededed]/10 bg-[#232325] px-5 text-sm font-medium text-[#ededed] hover:bg-[#2c2c2f] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop"
               >
                 {t.landing.heroSecondaryCta}
               </button>
             </div>
           </div>
 
-          {/* Right Product Moment: 2x2 in Passport Calibration Proof */}
+          {/* Right Product Moment: Pure White 2x2 Calibration Proof inside Neutral Graphite Card */}
           <div className="lg:col-span-6 animate-fade-up delay-1">
-            <div className="warm-card hover-lift rounded-2xl p-6 sm:p-8">
-              <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#1f1b16]/10">
-                <span className="text-sm font-medium text-[#1f1b16]">{t.landing.proofTitle}</span>
-                <span className="font-mono text-xs tabular-nums text-[#5e554a] shrink-0">
+            <div className="studio-card graphite-card-hover rounded-2xl p-6 sm:p-8">
+              <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#ededed]/8">
+                <span className="text-sm font-medium text-[#ededed]">{t.landing.proofTitle}</span>
+                <span className="font-mono text-xs tabular-nums text-[#85858b] shrink-0">
                   2 × 2 in · 600 × 600 px
                 </span>
               </div>
 
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
                 <div className="sm:col-span-7 flex justify-center">
-                  <div className="relative aspect-square w-full max-w-[260px] rounded-xl border border-[#1f1b16]/15 bg-white p-3 shadow-sm">
-                    <span className="pointer-events-none absolute top-2 left-2 h-3 w-3 border-t border-l border-[#1f1b16]/40" />
-                    <span className="pointer-events-none absolute top-2 right-2 h-3 w-3 border-t border-r border-[#1f1b16]/40" />
-                    <span className="pointer-events-none absolute bottom-2 left-2 h-3 w-3 border-b border-l border-[#1f1b16]/40" />
-                    <span className="pointer-events-none absolute bottom-2 right-2 h-3 w-3 border-b border-r border-[#1f1b16]/40" />
+                  <div className="relative aspect-square w-full max-w-[260px] rounded-xl border border-[#ededed]/15 bg-white p-3">
+                    <span className="pointer-events-none absolute top-2 left-2 h-3 w-3 border-t border-l border-neutral-400/70" />
+                    <span className="pointer-events-none absolute top-2 right-2 h-3 w-3 border-t border-r border-neutral-400/70" />
+                    <span className="pointer-events-none absolute bottom-2 left-2 h-3 w-3 border-b border-l border-neutral-400/70" />
+                    <span className="pointer-events-none absolute bottom-2 right-2 h-3 w-3 border-b border-r border-neutral-400/70" />
 
                     <svg
                       viewBox="0 0 200 200"
@@ -68,13 +68,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenStudio }) => {
                       aria-label={t.landing.proofTitle}
                     >
                       <rect width="200" height="200" fill="#ffffff" />
-                      <rect x="0" y="62" width="200" height="26" fill="rgba(29, 78, 216, 0.06)" />
+                      <rect x="0" y="62" width="200" height="26" fill="rgba(37, 99, 235, 0.08)" />
                       <line
                         x1="0"
                         y1="62"
                         x2="200"
                         y2="62"
-                        stroke="#1d4ed8"
+                        stroke="#2563eb"
                         strokeWidth="0.75"
                         strokeDasharray="3 3"
                       />
@@ -83,7 +83,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenStudio }) => {
                         y1="88"
                         x2="200"
                         y2="88"
-                        stroke="#1d4ed8"
+                        stroke="#2563eb"
                         strokeWidth="0.75"
                         strokeDasharray="3 3"
                       />
@@ -121,28 +121,28 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenStudio }) => {
                 </div>
 
                 <div className="sm:col-span-5 space-y-3 text-sm">
-                  <div className="warm-raised rounded-xl p-3">
-                    <div className="text-xs text-[#7b7266]">{t.landing.proofHeadLabel}</div>
-                    <div className="mt-0.5 font-mono text-sm font-medium tabular-nums text-[#1f1b16]">
+                  <div className="studio-raised rounded-xl p-3">
+                    <div className="text-xs text-[#85858b]">{t.landing.proofHeadLabel}</div>
+                    <div className="mt-0.5 font-mono text-sm font-medium tabular-nums text-[#ededed]">
                       {t.landing.proofHeadVal}
                     </div>
                   </div>
-                  <div className="warm-raised rounded-xl p-3">
-                    <div className="text-xs text-[#7b7266]">{t.landing.proofEyeLabel}</div>
-                    <div className="mt-0.5 font-mono text-sm font-medium tabular-nums text-[#1f1b16]">
+                  <div className="studio-raised rounded-xl p-3">
+                    <div className="text-xs text-[#85858b]">{t.landing.proofEyeLabel}</div>
+                    <div className="mt-0.5 font-mono text-sm font-medium tabular-nums text-[#ededed]">
                       {t.landing.proofEyeVal}
                     </div>
                   </div>
-                  <div className="warm-raised rounded-xl p-3">
-                    <div className="text-xs text-[#7b7266]">{t.landing.proofOutputLabel}</div>
-                    <div className="mt-0.5 font-mono text-sm font-medium tabular-nums text-[#16a34a]">
+                  <div className="studio-raised rounded-xl p-3">
+                    <div className="text-xs text-[#85858b]">{t.landing.proofOutputLabel}</div>
+                    <div className="mt-0.5 font-mono text-sm font-medium tabular-nums text-[#4cc38a]">
                       {t.landing.proofOutputVal}
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-[#1f1b16]/10 text-xs text-[#5e554a]">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-[#ededed]/8 text-xs text-[#85858b]">
                 <span>{t.landing.proofFooterLeft}</span>
                 <span className="font-mono tabular-nums">{t.landing.proofFooterRight}</span>
               </div>

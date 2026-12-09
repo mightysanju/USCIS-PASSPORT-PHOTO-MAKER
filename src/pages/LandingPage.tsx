@@ -19,7 +19,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateStudio }) =>
   }, [t.landing.title]);
 
   return (
-    <div className="theme-warm min-h-screen overflow-x-hidden">
+    <div className="theme-studio min-h-screen overflow-x-hidden">
       <Navbar onNavigateStudio={onNavigateStudio} />
       <main>
         <HeroSection onOpenStudio={onNavigateStudio} />

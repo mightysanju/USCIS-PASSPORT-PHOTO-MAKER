@@ -3,11 +3,9 @@ import {
   Camera,
   CheckCircle2,
   Download,
-  Globe,
   Layers,
   LucideIcon,
   Sliders,
-  UserCircle2,
 } from 'lucide-react';
 import { PHOTO_PRESETS } from '../config/presets';
 import { useCamera } from '../hooks/useCamera';
@@ -267,39 +265,39 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
         <button
           type="button"
           onClick={() => handleCategorySwitch('uscis')}
-          className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
+          className={`inline-flex h-8 shrink-0 items-center gap-2 rounded-lg px-2.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
             preset.category === 'uscis'
-              ? 'border-[#ededed]/25 bg-[#ededed] text-[#0f0f10]'
-              : 'border-[#ededed]/10 bg-[#19191b] text-[#a1a1a6]'
+              ? 'graphite-active text-[#ededed]'
+              : 'border border-[#ededed]/10 bg-[#19191b] text-[#a1a1a6]'
           }`}
         >
-          <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+          <span className="h-2 w-2 rounded-full bg-[#4cc38a]" />
           <span>{t.studio.categories.uscisShort}</span>
         </button>
 
         <button
           type="button"
           onClick={() => handleCategorySwitch('profile')}
-          className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
+          className={`inline-flex h-8 shrink-0 items-center gap-2 rounded-lg px-2.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
             preset.category === 'profile'
-              ? 'border-[#ededed]/25 bg-[#ededed] text-[#0f0f10]'
-              : 'border-[#ededed]/10 bg-[#19191b] text-[#a1a1a6]'
+              ? 'graphite-active text-[#ededed]'
+              : 'border border-[#ededed]/10 bg-[#19191b] text-[#a1a1a6]'
           }`}
         >
-          <UserCircle2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+          <span className="h-2 w-2 rounded-full bg-[#3b82f6]" />
           <span>{t.studio.categories.profileShort}</span>
         </button>
 
         <button
           type="button"
           onClick={() => handleCategorySwitch('global-id')}
-          className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
+          className={`inline-flex h-8 shrink-0 items-center gap-2 rounded-lg px-2.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
             preset.category === 'global-id'
-              ? 'border-[#ededed]/25 bg-[#ededed] text-[#0f0f10]'
-              : 'border-[#ededed]/10 bg-[#19191b] text-[#a1a1a6]'
+              ? 'graphite-active text-[#ededed]'
+              : 'border border-[#ededed]/10 bg-[#19191b] text-[#a1a1a6]'
           }`}
         >
-          <Globe className="h-3.5 w-3.5" strokeWidth={1.5} />
+          <span className="h-2 w-2 rounded-full bg-[#a855f7]" />
           <span>{t.studio.categories.globalId}</span>
         </button>
 
@@ -310,10 +308,10 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => handlePresetSwitch(item.id)}
-                className={`h-8 shrink-0 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
+                className={`h-8 shrink-0 rounded-lg px-2.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
                   item.id === preset.id
-                    ? 'border-[#3b82f6] bg-[#232325] text-[#ededed]'
-                    : 'border-[#ededed]/8 bg-[#19191b] text-[#a1a1a6]'
+                    ? 'graphite-active text-[#ededed]'
+                    : 'border border-[#ededed]/8 bg-[#19191b] text-[#a1a1a6]'
                 }`}
               >
                 {t.studio.presets[item.id].shortLabel}
@@ -339,39 +337,39 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
           <button
             type="button"
             onClick={() => handleCategorySwitch('uscis')}
-            className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
+            className={`inline-flex h-10 items-center gap-2 rounded-lg px-3.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
               preset.category === 'uscis'
-                ? 'border-[#ededed]/25 bg-[#ededed] text-[#0f0f10]'
-                : 'border-[#ededed]/10 bg-[#232325] text-[#ededed] hover:bg-[#2c2c2f]'
+                ? 'graphite-active text-[#ededed]'
+                : 'border border-[#ededed]/10 bg-[#19191b] text-[#a1a1a6] hover:text-[#ededed]'
             }`}
           >
-            <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} />
+            <span className="h-2 w-2 rounded-full bg-[#4cc38a]" />
             <span>{t.studio.categories.uscis}</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleCategorySwitch('profile')}
-            className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
+            className={`inline-flex h-10 items-center gap-2 rounded-lg px-3.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
               preset.category === 'profile'
-                ? 'border-[#ededed]/25 bg-[#ededed] text-[#0f0f10]'
-                : 'border-[#ededed]/10 bg-[#232325] text-[#ededed] hover:bg-[#2c2c2f]'
+                ? 'graphite-active text-[#ededed]'
+                : 'border border-[#ededed]/10 bg-[#19191b] text-[#a1a1a6] hover:text-[#ededed]'
             }`}
           >
-            <UserCircle2 className="h-4 w-4" strokeWidth={1.5} />
+            <span className="h-2 w-2 rounded-full bg-[#3b82f6]" />
             <span>{t.studio.categories.profile}</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleCategorySwitch('global-id')}
-            className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
+            className={`inline-flex h-10 items-center gap-2 rounded-lg px-3.5 text-xs font-medium transition-colors duration-150 ease-unslop ${
               preset.category === 'global-id'
-                ? 'border-[#ededed]/25 bg-[#ededed] text-[#0f0f10]'
-                : 'border-[#ededed]/10 bg-[#232325] text-[#ededed] hover:bg-[#2c2c2f]'
+                ? 'graphite-active text-[#ededed]'
+                : 'border border-[#ededed]/10 bg-[#19191b] text-[#a1a1a6] hover:text-[#ededed]'
             }`}
           >
-            <Globe className="h-4 w-4" strokeWidth={1.5} />
+            <span className="h-2 w-2 rounded-full bg-[#a855f7]" />
             <span>{t.studio.categories.globalId}</span>
           </button>
         </div>
@@ -385,10 +383,10 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
               key={item.id}
               type="button"
               onClick={() => handlePresetSwitch(item.id)}
-              className={`h-8 rounded-md border px-3 text-xs font-medium transition-colors duration-150 ease-unslop ${
+              className={`h-8 rounded-md px-3 text-xs font-medium transition-colors duration-150 ease-unslop ${
                 item.id === preset.id
-                  ? 'border-[#3b82f6] bg-[#232325] text-[#ededed]'
-                  : 'border-[#ededed]/8 bg-[#19191b] text-[#a1a1a6] hover:text-[#ededed]'
+                  ? 'graphite-active text-[#ededed]'
+                  : 'border border-[#ededed]/8 bg-[#19191b] text-[#a1a1a6] hover:text-[#ededed]'
               }`}
             >
               {t.studio.presets[item.id].shortLabel}
@@ -462,7 +460,7 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex h-9 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-medium transition-colors duration-150 ease-unslop ${
                     active
-                      ? 'bg-[#232325] text-[#ededed]'
+                      ? 'graphite-active text-[#ededed]'
                       : 'text-[#a1a1a6] hover:text-[#ededed]'
                   }`}
                 >
