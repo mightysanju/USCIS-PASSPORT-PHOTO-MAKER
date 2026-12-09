@@ -308,12 +308,12 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
     onChangeTransform((prev) => ({
       ...prev,
       offsetX: Math.max(
-        -0.55,
-        Math.min(0.55, Number((dragStateRef.current.startOffsetX + dx).toFixed(3)))
+        -0.85,
+        Math.min(0.85, Number((dragStateRef.current.startOffsetX + dx).toFixed(3)))
       ),
       offsetY: Math.max(
-        -0.55,
-        Math.min(0.55, Number((dragStateRef.current.startOffsetY + dy).toFixed(3)))
+        -0.85,
+        Math.min(0.85, Number((dragStateRef.current.startOffsetY + dy).toFixed(3)))
       ),
     }));
   };
@@ -399,135 +399,106 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
         </div>
       </div>
 
-      {/* Physical Photo Card Portrait Frame */}
+      {/* Clean Professional Darkroom Portrait Stage */}
       <div className="flex justify-center py-0.5 lg:py-2">
         <div
-          className={
-            isCircle
-              ? 'relative'
-              : 'relative rounded-md bg-[#fafaf8] p-2 sm:p-2.5 pb-6 sm:pb-7 shadow-[0_18px_46px_rgba(0,0,0,0.55),0_2px_8px_rgba(0,0,0,0.35)] ring-1 ring-black/15'
-          }
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          style={{ aspectRatio: `${preset.aspectRatio}` }}
+          className={`relative h-[min(39dvh,310px)] w-auto max-w-full lg:h-auto lg:w-[372px] select-none overflow-hidden shadow-[0_12px_36px_rgba(0,0,0,0.45)] touch-none ${
+            sourceImage ? 'cursor-grab active:cursor-grabbing' : ''
+          } ${isCircle ? 'rounded-full border border-[#ededed]/20' : 'rounded-xl border border-[#ededed]/15'} ${
+            isTransparent ? 'checker-bg' : 'bg-[#0f0f10]'
+          }`}
         >
-          {/* Corner crop ticks printed in the physical photo card paper margin */}
-          {!isCircle && (
+          {sourceImage ? (
             <>
-              <span className="pointer-events-none absolute top-1 left-1 h-2 w-2 border-t border-l border-neutral-400/70" />
-              <span className="pointer-events-none absolute top-1 right-1 h-2 w-2 border-t border-r border-neutral-400/70" />
-              <span className="pointer-events-none absolute bottom-1 left-1 h-2 w-2 border-b border-l border-neutral-400/70" />
-              <span className="pointer-events-none absolute bottom-1 right-1 h-2 w-2 border-b border-r border-neutral-400/70" />
+              <canvas ref={mainCanvasRef} className="block h-full w-full object-contain" />
+
+              {compareBeforeAfter && (
+                <div
+                  className="pointer-events-none absolute inset-0 overflow-hidden"
+                  style={{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }}
+                >
+                  <canvas ref={originalCanvasRef} className="block h-full w-full object-contain" />
+                  <span className="absolute top-2.5 left-2.5 rounded bg-[#0f0f10]/80 px-2 py-0.5 font-mono text-xs text-[#ededed]">
+                    {t.canvas.originalTag}
+                  </span>
+                </div>
+              )}
+
+              {compareBeforeAfter && (
+                <div
+                  className="pointer-events-none absolute top-0 bottom-0 w-px bg-[#ededed]"
+                  style={{ left: `${splitPct}%` }}
+                />
+              )}
             </>
-          )}
+          ) : (
+            <div className="relative z-10 flex h-full w-full flex-col items-center justify-center p-3 lg:p-6 text-center">
+              <p className="text-xs lg:text-sm font-medium text-[#ededed]">
+                {t.studio.presets[preset.id].shortLabel}
+              </p>
+              <p className="mt-0.5 hidden lg:block max-w-[260px] text-xs text-[#a1a1a6]">
+                {t.canvas.idlePrompt}
+              </p>
 
-          {/* Inner Portrait Canvas Container */}
-          <div
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
-            style={{ aspectRatio: `${preset.aspectRatio}` }}
-            className={`relative h-[min(36dvh,288px)] w-auto max-w-full lg:h-auto lg:w-[360px] select-none overflow-hidden touch-none ${
-              sourceImage ? 'cursor-grab active:cursor-grabbing' : ''
-            } ${isCircle ? 'rounded-full border border-[#ededed]/20' : 'rounded-[2px] border border-neutral-300/80'} ${
-              isTransparent ? 'checker-bg' : 'bg-[#0f0f10]'
-            }`}
-          >
-            {sourceImage ? (
-              <>
-                <canvas ref={mainCanvasRef} className="block h-full w-full object-contain" />
+              {camera.cameraError && (
+                <div className="mt-2 max-w-[240px] rounded-lg border border-[#e5484d]/40 bg-[#0f0f10]/90 px-2.5 py-1.5 text-xs text-[#ededed]">
+                  {camera.cameraError}
+                </div>
+              )}
 
-                {compareBeforeAfter && (
-                  <div
-                    className="pointer-events-none absolute inset-0 overflow-hidden"
-                    style={{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }}
-                  >
-                    <canvas ref={originalCanvasRef} className="block h-full w-full object-contain" />
-                    <span className="absolute top-2.5 left-2.5 rounded bg-[#0f0f10]/80 px-2 py-0.5 font-mono text-xs text-[#ededed]">
-                      {t.canvas.originalTag}
-                    </span>
-                  </div>
-                )}
-
-                {compareBeforeAfter && (
-                  <div
-                    className="pointer-events-none absolute top-0 bottom-0 w-px bg-[#ededed]"
-                    style={{ left: `${splitPct}%` }}
-                  />
-                )}
-              </>
-            ) : (
-              <div className="relative z-10 flex h-full w-full flex-col items-center justify-center p-3 lg:p-6 text-center">
-                <p className="text-xs lg:text-sm font-medium text-[#ededed]">
-                  {t.studio.presets[preset.id].shortLabel}
-                </p>
-                <p className="mt-0.5 hidden lg:block max-w-[260px] text-xs text-[#a1a1a6]">
-                  {t.canvas.idlePrompt}
-                </p>
-
-                {camera.cameraError && (
-                  <div className="mt-2 max-w-[240px] rounded-lg border border-[#e5484d]/40 bg-[#0f0f10]/90 px-2.5 py-1.5 text-xs text-[#ededed]">
-                    {camera.cameraError}
-                  </div>
-                )}
-
-                <div className="mt-2.5 lg:mt-4 flex flex-col gap-1.5 lg:gap-2 w-full max-w-[190px] lg:max-w-[220px]">
+              <div className="mt-2.5 lg:mt-4 flex flex-col gap-1.5 lg:gap-2 w-full max-w-[190px] lg:max-w-[220px]">
+                <button
+                  type="button"
+                  onClick={() => camera.startCamera()}
+                  className="inline-flex h-9 lg:h-10 items-center justify-center gap-1.5 lg:gap-2 rounded-lg bg-[#ededed] px-2.5 lg:px-3 text-xs font-medium text-[#0f0f10] hover:bg-white transition-colors duration-150 ease-unslop"
+                >
+                  <Camera className="h-3.5 w-3.5 lg:h-4 lg:w-4" strokeWidth={1.5} />
+                  <span>{t.canvas.openCamera}</span>
+                </button>
+                <div className="grid grid-cols-2 gap-1.5 lg:gap-2">
                   <button
                     type="button"
-                    onClick={() => camera.startCamera()}
-                    className="inline-flex h-9 lg:h-10 items-center justify-center gap-1.5 lg:gap-2 rounded-lg bg-[#ededed] px-2.5 lg:px-3 text-xs font-medium text-[#0f0f10] hover:bg-white transition-colors duration-150 ease-unslop"
+                    onClick={onTriggerUpload}
+                    className="inline-flex h-8 lg:h-9 items-center justify-center gap-1 rounded-lg border border-[#ededed]/15 bg-[#19191b]/90 px-2 text-xs font-medium text-[#ededed] hover:bg-[#232325] transition-colors duration-150 ease-unslop"
                   >
-                    <Camera className="h-3.5 w-3.5 lg:h-4 lg:w-4" strokeWidth={1.5} />
-                    <span>{t.canvas.openCamera}</span>
+                    <Upload className="h-3.5 w-3.5 text-[#a1a1a6]" strokeWidth={1.5} />
+                    <span>{t.canvas.upload}</span>
                   </button>
-                  <div className="grid grid-cols-2 gap-1.5 lg:gap-2">
-                    <button
-                      type="button"
-                      onClick={onTriggerUpload}
-                      className="inline-flex h-8 lg:h-9 items-center justify-center gap-1 rounded-lg border border-[#ededed]/15 bg-[#19191b]/90 px-2 text-xs font-medium text-[#ededed] hover:bg-[#232325] transition-colors duration-150 ease-unslop"
-                    >
-                      <Upload className="h-3.5 w-3.5 text-[#a1a1a6]" strokeWidth={1.5} />
-                      <span>{t.canvas.upload}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onTryDemo}
-                      className="inline-flex h-8 lg:h-9 items-center justify-center rounded-lg border border-[#ededed]/15 bg-[#19191b]/90 px-2 text-xs font-medium text-[#ededed] hover:bg-[#232325] transition-colors duration-150 ease-unslop"
-                    >
-                      {t.canvas.demo}
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={onTryDemo}
+                    className="inline-flex h-8 lg:h-9 items-center justify-center rounded-lg border border-[#ededed]/15 bg-[#19191b]/90 px-2 text-xs font-medium text-[#ededed] hover:bg-[#232325] transition-colors duration-150 ease-unslop"
+                  >
+                    {t.canvas.demo}
+                  </button>
                 </div>
               </div>
-            )}
-
-            {showOverlay && !camera.cameraActive && (
-              <CalibrationGuidesSvg
-                preset={preset}
-                foreheadLabel={t.canvas.foreheadLine}
-                eyeLabel={t.canvas.eyeLine}
-                chinLabel={t.canvas.chinLine}
-              />
-            )}
-
-            {isSegmenting && (
-              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#0f0f10]/75">
-                <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#ededed] border-t-transparent" />
-                <span className="mt-2 text-xs font-medium text-[#ededed]">{t.canvas.segmenting}</span>
-              </div>
-            )}
-
-            {shutterFlash && (
-              <div className="pointer-events-none absolute inset-0 z-30 bg-white animate-shutter-flash" />
-            )}
-          </div>
-
-          {/* Printed Photo Card Spec Strip along the bottom white paper margin */}
-          {!isCircle && (
-            <div className="pointer-events-none absolute bottom-1.5 left-3 right-3 flex items-center justify-between font-mono text-[10px] tabular-nums text-neutral-500">
-              <span>{preset.printSizeLabel}</span>
-              <span>
-                {preset.standardWidth}×{preset.standardHeight} px · sRGB
-              </span>
             </div>
+          )}
+
+          {showOverlay && !camera.cameraActive && (
+            <CalibrationGuidesSvg
+              preset={preset}
+              foreheadLabel={t.canvas.foreheadLine}
+              eyeLabel={t.canvas.eyeLine}
+              chinLabel={t.canvas.chinLine}
+            />
+          )}
+
+          {isSegmenting && (
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#0f0f10]/75">
+              <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#ededed] border-t-transparent" />
+              <span className="mt-2 text-xs font-medium text-[#ededed]">{t.canvas.segmenting}</span>
+            </div>
+          )}
+
+          {shutterFlash && (
+            <div className="pointer-events-none absolute inset-0 z-30 bg-white animate-shutter-flash" />
           )}
         </div>
       </div>
@@ -557,7 +528,7 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
             onClick={() =>
               onChangeTransform((p) => ({
                 ...p,
-                zoom: Math.max(0.75, Number((p.zoom - 0.06).toFixed(2))),
+                zoom: Math.max(0.65, Number((p.zoom - 0.06).toFixed(2))),
               }))
             }
             className="p-1 text-[#a1a1a6] hover:text-[#ededed]"
@@ -567,7 +538,7 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
           </button>
           <input
             type="range"
-            min={0.75}
+            min={0.65}
             max={2.6}
             step={0.01}
             value={transform.zoom}
@@ -652,52 +623,38 @@ export const StudioCanvas: React.FC<StudioCanvasProps> = ({
             </div>
           </div>
 
-          {/* Center Photo Card Viewfinder */}
+          {/* Center Viewfinder (Clean Darkroom Frame) */}
           <div className="my-auto flex flex-col items-center justify-center">
-            <div className="relative rounded-md bg-[#fafaf8] p-2.5 sm:p-3 pb-7 sm:pb-8 shadow-[0_24px_64px_rgba(0,0,0,0.75)] ring-1 ring-black/20">
-              <span className="pointer-events-none absolute top-1.5 left-1.5 h-2.5 w-2.5 border-t border-l border-neutral-400/75" />
-              <span className="pointer-events-none absolute top-1.5 right-1.5 h-2.5 w-2.5 border-t border-r border-neutral-400/75" />
-              <span className="pointer-events-none absolute bottom-1.5 left-1.5 h-2.5 w-2.5 border-b border-l border-neutral-400/75" />
-              <span className="pointer-events-none absolute bottom-1.5 right-1.5 h-2.5 w-2.5 border-b border-r border-neutral-400/75" />
+            <div
+              style={{
+                width: preset.aspectRatio < 1 ? 'min(74vw, 44dvh, 360px)' : 'min(86vw, 52dvh, 440px)',
+                aspectRatio: `${preset.aspectRatio}`,
+              }}
+              className="relative overflow-hidden rounded-xl border border-[#ededed]/20 bg-[#0f0f10] shadow-[0_24px_64px_rgba(0,0,0,0.75)]"
+            >
+              <video
+                ref={camera.videoRef}
+                playsInline
+                muted
+                className={`h-full w-full object-cover ${camera.mirrorPreview ? '-scale-x-100' : ''}`}
+              />
 
-              <div
-                style={{
-                  width: preset.aspectRatio < 1 ? 'min(74vw, 42dvh, 350px)' : 'min(82vw, 48dvh, 420px)',
-                  aspectRatio: `${preset.aspectRatio}`,
-                }}
-                className="relative overflow-hidden rounded-[2px] border border-neutral-300 bg-[#0f0f10]"
-              >
-                <video
-                  ref={camera.videoRef}
-                  playsInline
-                  muted
-                  className={`h-full w-full object-cover ${camera.mirrorPreview ? '-scale-x-100' : ''}`}
+              {showOverlay && (
+                <CalibrationGuidesSvg
+                  preset={preset}
+                  foreheadLabel={t.canvas.foreheadLine}
+                  eyeLabel={t.canvas.eyeLine}
+                  chinLabel={t.canvas.chinLine}
                 />
+              )}
 
-                {showOverlay && (
-                  <CalibrationGuidesSvg
-                    preset={preset}
-                    foreheadLabel={t.canvas.foreheadLine}
-                    eyeLabel={t.canvas.eyeLine}
-                    chinLabel={t.canvas.chinLine}
-                  />
-                )}
-
-                {camera.countdown !== null && (
-                  <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#0f0f10]/65">
-                    <span className="font-mono text-7xl font-medium tabular-nums text-[#ededed]">
-                      {camera.countdown}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <div className="pointer-events-none absolute bottom-1.5 left-3 right-3 flex items-center justify-between font-mono text-[10px] tabular-nums text-neutral-500">
-                <span>{preset.printSizeLabel}</span>
-                <span>
-                  {preset.standardWidth}×{preset.standardHeight} px · sRGB
-                </span>
-              </div>
+              {camera.countdown !== null && (
+                <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#0f0f10]/65">
+                  <span className="font-mono text-7xl font-medium tabular-nums text-[#ededed]">
+                    {camera.countdown}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
 

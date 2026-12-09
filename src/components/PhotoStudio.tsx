@@ -76,7 +76,11 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
   const hiddenUploadRef = useRef<HTMLInputElement | null>(null);
 
   const processLoadedImage = useCallback(
-    async (img: HTMLImageElement, targetPreset = preset) => {
+    async (
+      img: HTMLImageElement,
+      targetPreset = preset,
+      options: { preserveViewfinderFraming?: boolean } = {}
+    ) => {
       setSourceImage(img);
       setIsSegmenting(true);
       setActiveTab('background');
@@ -84,13 +88,18 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
       try {
         const seg = await segmentAndDetectPortrait(img);
         setSegmentation(seg);
-        const autoTx = computeAutoFrameTransform(
-          img.naturalWidth,
-          img.naturalHeight,
-          targetPreset,
-          seg.face
-        );
-        setTransform(autoTx);
+        if (options.preserveViewfinderFraming) {
+          // Keep full sensor framing (zoom 1.0, centered) so surrounding pixels remain available for panning
+          setTransform({ ...DEFAULT_TRANSFORM, zoom: 1.0, offsetX: 0, offsetY: 0 });
+        } else {
+          const autoTx = computeAutoFrameTransform(
+            img.naturalWidth,
+            img.naturalHeight,
+            targetPreset,
+            seg.face
+          );
+          setTransform(autoTx);
+        }
       } finally {
         setIsSegmenting(false);
       }
@@ -101,7 +110,8 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
   const handleCaptureCanvas = useCallback(
     (canvas: HTMLCanvasElement) => {
       const img = new Image();
-      img.onload = () => processLoadedImage(img, preset);
+      img.onload = () =>
+        processLoadedImage(img, preset, { preserveViewfinderFraming: true });
       img.src = canvas.toDataURL('image/png');
     },
     [preset, processLoadedImage]

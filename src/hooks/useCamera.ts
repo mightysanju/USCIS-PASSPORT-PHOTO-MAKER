@@ -88,8 +88,8 @@ export function useCamera(onCaptureCanvas: (canvas: HTMLCanvasElement) => void):
         const stream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: targetFacing,
-            width: { ideal: 1600 },
-            height: { ideal: 1200 },
+            width: { ideal: 1920 },
+            height: { ideal: 1440 },
           },
           audio: false,
         });
