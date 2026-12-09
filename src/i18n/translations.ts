@@ -100,6 +100,11 @@ export interface TranslationDict {
     dragHint: string;
     retakeCamera: string;
     replacePhoto: string;
+    foreheadLine: string;
+    eyeLine: string;
+    chinLine: string;
+    closeCamera: string;
+    captureHint: string;
   };
   capture: {
     activeTitle: string;
@@ -400,6 +405,11 @@ export const TRANSLATIONS: Record<Lang, TranslationDict> = {
         dragHint: 'Drag portrait to pan · Use slider for uniform zoom',
         retakeCamera: 'Retake with camera',
         replacePhoto: 'Replace photo',
+        foreheadLine: 'Forehead',
+        eyeLine: 'Eyes',
+        chinLine: 'Chin',
+        closeCamera: 'Close',
+        captureHint: 'Remove glasses · Neutral expression · Even light',
       },
       capture: {
         activeTitle: 'Camera active in viewfinder',
@@ -756,6 +766,11 @@ export const TRANSLATIONS: Record<Lang, TranslationDict> = {
         dragHint: 'Arrastra para mover · Usa el control para zoom uniforme',
         retakeCamera: 'Repetir con cámara',
         replacePhoto: 'Cambiar foto',
+        foreheadLine: 'Frente',
+        eyeLine: 'Ojos',
+        chinLine: 'Mentón',
+        closeCamera: 'Cerrar',
+        captureHint: 'Sin anteojos · Expresión neutral · Luz uniforme',
       },
       capture: {
         activeTitle: 'Cámara activa en el visor',
