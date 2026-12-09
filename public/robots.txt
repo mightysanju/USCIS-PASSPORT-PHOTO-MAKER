@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://clearpass.studio/sitemap.xml
+Sitemap: https://mightysanju.github.io/USCIS-PASSPORT-PHOTO-MAKER/sitemap.xml
