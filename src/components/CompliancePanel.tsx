@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertCircle, Check, Info, X } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 import { ComplianceReport, ManualChecklistState, PhotoPreset } from '../types/photo';
 
 interface CompliancePanelProps {
@@ -15,12 +16,14 @@ export const CompliancePanel: React.FC<CompliancePanelProps> = ({
   manualChecklist,
   onToggleChecklist,
 }) => {
+  const { t } = useLanguage();
+
   const statusLabel =
     report.overallStatus === 'ready'
-      ? 'Portal ready'
+      ? t.checks.ready
       : report.overallStatus === 'review'
-      ? 'Adjustment recommended'
-      : 'Action needed';
+      ? t.checks.review
+      : t.checks.actionNeeded;
 
   const statusColor =
     report.overallStatus === 'ready'
@@ -34,7 +37,7 @@ export const CompliancePanel: React.FC<CompliancePanelProps> = ({
       <div className="rounded-xl border border-[#ededed]/8 bg-[#141415] p-4">
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm font-medium text-[#ededed]">
-            {preset.shortLabel} verification
+            {t.studio.presets[preset.id].shortLabel} · {t.checks.verificationSuffix}
           </span>
           <span className={`font-mono text-xs font-medium ${statusColor}`}>{statusLabel}</span>
         </div>
@@ -87,26 +90,12 @@ export const CompliancePanel: React.FC<CompliancePanelProps> = ({
 
       {preset.category !== 'profile' && (
         <div className="rounded-xl border border-[#ededed]/8 bg-[#141415] p-3.5 space-y-2.5">
-          <div className="text-xs font-medium text-[#ededed]">
-            Pose and appearance self-check (travel.state.gov)
-          </div>
+          <div className="text-xs font-medium text-[#ededed]">{t.checks.checklistTitle}</div>
           {[
-            {
-              key: 'noGlasses' as const,
-              label: 'Eyeglasses removed (no glare or frames)',
-            },
-            {
-              key: 'neutralExpression' as const,
-              label: 'Neutral expression, both eyes open, facing camera directly',
-            },
-            {
-              key: 'recentSixMonths' as const,
-              label: 'Taken within the last 6 months and not digitally retouched',
-            },
-            {
-              key: 'noHatsOrUniforms' as const,
-              label: 'Daily attire (no hats, headphones, camouflage, or uniforms)',
-            },
+            { key: 'noGlasses' as const, label: t.checks.checklistItems.noGlasses },
+            { key: 'neutralExpression' as const, label: t.checks.checklistItems.neutralExpression },
+            { key: 'recentSixMonths' as const, label: t.checks.checklistItems.recentSixMonths },
+            { key: 'noHatsOrUniforms' as const, label: t.checks.checklistItems.noHatsOrUniforms },
           ].map((chk) => (
             <label
               key={chk.key}

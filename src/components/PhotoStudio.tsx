@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { PHOTO_PRESETS } from '../config/presets';
 import { useCamera } from '../hooks/useCamera';
+import { useLanguage } from '../i18n/LanguageContext';
 import {
   BackgroundSettings,
   ManualChecklistState,
@@ -52,7 +53,9 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
   onComplianceSummaryChange,
   openExportSignal,
 }) => {
+  const { t } = useLanguage();
   const preset = PHOTO_PRESETS[activePresetId];
+  const presetCopy = t.studio.presets[activePresetId];
 
   const [sourceImage, setSourceImage] = useState<HTMLImageElement | null>(null);
   const [segmentation, setSegmentation] = useState<SegmentationOutput | null>(null);
@@ -228,11 +231,11 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
     label: string;
     icon: LucideIcon;
   }> = [
-    { id: 'capture', label: 'Capture', icon: Camera },
-    { id: 'background', label: 'Backdrop', icon: Layers },
-    { id: 'frame', label: 'Frame', icon: Sliders },
-    { id: 'checks', label: 'Checks', icon: CheckCircle2 },
-    { id: 'export', label: 'Download', icon: Download },
+    { id: 'capture', label: t.studio.tabs.capture, icon: Camera },
+    { id: 'background', label: t.studio.tabs.background, icon: Layers },
+    { id: 'frame', label: t.studio.tabs.frame, icon: Sliders },
+    { id: 'checks', label: t.studio.tabs.checks, icon: CheckCircle2 },
+    { id: 'export', label: t.studio.tabs.export, icon: Download },
   ];
 
   return (
@@ -261,7 +264,7 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
           }`}
         >
           <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.5} />
-          <span>USCIS</span>
+          <span>{t.studio.categories.uscisShort}</span>
         </button>
 
         <button
@@ -274,7 +277,7 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
           }`}
         >
           <UserCircle2 className="h-3.5 w-3.5" strokeWidth={1.5} />
-          <span>Profile Pic</span>
+          <span>{t.studio.categories.profileShort}</span>
         </button>
 
         <button
@@ -287,7 +290,7 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
           }`}
         >
           <Globe className="h-3.5 w-3.5" strokeWidth={1.5} />
-          <span>Global IDs</span>
+          <span>{t.studio.categories.globalId}</span>
         </button>
 
         {presetsInCategory.length > 1 && (
@@ -303,7 +306,7 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
                     : 'border-[#ededed]/8 bg-[#19191b] text-[#a1a1a6]'
                 }`}
               >
-                {item.shortLabel}
+                {t.studio.presets[item.id].shortLabel}
               </button>
             ))}
           </div>
@@ -314,12 +317,12 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
       <div className="hidden lg:flex studio-card rounded-xl p-4 flex-row items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-lg font-medium text-[#ededed]">{preset.name}</h1>
+            <h1 className="text-lg font-medium text-[#ededed]">{presetCopy.name}</h1>
             <span className="font-mono text-xs tabular-nums text-[#85858b]">
               {preset.printSizeLabel}
             </span>
           </div>
-          <p className="mt-0.5 text-xs text-[#a1a1a6]">{preset.description}</p>
+          <p className="mt-0.5 text-xs text-[#a1a1a6]">{presetCopy.description}</p>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -333,7 +336,7 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
             }`}
           >
             <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} />
-            <span>USCIS / US Visa</span>
+            <span>{t.studio.categories.uscis}</span>
           </button>
 
           <button
@@ -346,7 +349,7 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
             }`}
           >
             <UserCircle2 className="h-4 w-4" strokeWidth={1.5} />
-            <span>Pro Profile Pic</span>
+            <span>{t.studio.categories.profile}</span>
           </button>
 
           <button
@@ -359,14 +362,14 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
             }`}
           >
             <Globe className="h-4 w-4" strokeWidth={1.5} />
-            <span>Global IDs</span>
+            <span>{t.studio.categories.globalId}</span>
           </button>
         </div>
       </div>
 
       {presetsInCategory.length > 1 && (
         <div className="hidden lg:flex mt-3 flex-wrap items-center gap-2">
-          <span className="text-xs text-[#85858b]">Format</span>
+          <span className="text-xs text-[#85858b]">{t.studio.formatLabel}</span>
           {presetsInCategory.map((item) => (
             <button
               key={item.id}
@@ -378,15 +381,14 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
                   : 'border-[#ededed]/8 bg-[#19191b] text-[#a1a1a6] hover:text-[#ededed]'
               }`}
             >
-              {item.shortLabel}
+              {t.studio.presets[item.id].shortLabel}
             </button>
           ))}
         </div>
       )}
 
-      {/* Main App Shell: Pinned Stage (Top on Mobile) + Scrollable Options */}
+      {/* Main App Shell: Pinned Stage + Scrollable Options */}
       <div className="flex-1 min-h-0 flex flex-col gap-2 overflow-hidden lg:mt-4 lg:grid lg:grid-cols-12 lg:gap-4 lg:overflow-visible">
-        {/* Pinned Darkroom Stage (stays on screen at all times on mobile) */}
         <div className="shrink-0 lg:col-span-7">
           <div className="studio-card rounded-xl p-2.5 sm:p-4 lg:p-6">
             <StudioCanvas
@@ -416,21 +418,21 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
 
             {!camera.cameraActive && sourceImage && (
               <div className="hidden lg:flex mt-4 flex-wrap items-center justify-between gap-2 border-t border-[#ededed]/8 pt-3 text-xs text-[#85858b]">
-                <span>Drag portrait to pan · Use slider for uniform zoom</span>
+                <span>{t.canvas.dragHint}</span>
                 <div className="flex items-center gap-4">
                   <button
                     type="button"
                     onClick={() => camera.startCamera()}
                     className="font-medium text-[#ededed] hover:underline"
                   >
-                    Retake with camera
+                    {t.canvas.retakeCamera}
                   </button>
                   <button
                     type="button"
                     onClick={() => hiddenUploadRef.current?.click()}
                     className="font-medium text-[#ededed] hover:underline"
                   >
-                    Replace photo
+                    {t.canvas.replacePhoto}
                   </button>
                 </div>
               </div>
@@ -438,9 +440,7 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
           </div>
         </div>
 
-        {/* Inspector Panel (Scrolls internally on mobile while image stays pinned) */}
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden lg:col-span-5 lg:block lg:overflow-visible lg:space-y-4">
-          {/* Desktop Tab Bar */}
           <div className="hidden lg:grid grid-cols-5 gap-1 rounded-xl border border-[#ededed]/8 bg-[#0f0f10] p-1">
             {tabs.map((tab) => {
               const Icon = tab.icon;
@@ -487,13 +487,13 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
             {activeTab === 'frame' && (
               <div className="space-y-4">
                 <div className="rounded-lg border border-[#ededed]/8 bg-[#141415] px-3.5 py-2.5 text-xs text-[#a1a1a6]">
-                  Framing enforces uniform 1:1 scaling so facial proportions are never distorted.
+                  {t.frame.notice}
                 </div>
 
                 <div className="space-y-3">
                   <div className="space-y-1">
                     <div className="flex justify-between text-xs">
-                      <span className="text-[#a1a1a6]">Straighten / rotation</span>
+                      <span className="text-[#a1a1a6]">{t.frame.rotation}</span>
                       <span className="font-mono tabular-nums text-[#ededed]">
                         {transform.rotation}°
                       </span>
@@ -514,7 +514,7 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
                   <div className="space-y-1">
                     <div className="flex justify-between text-xs">
                       <span className="text-[#a1a1a6]">
-                        Exposure {preset.category === 'uscis' ? '(natural range)' : ''}
+                        {t.frame.exposure} {preset.category === 'uscis' ? t.frame.naturalRange : ''}
                       </span>
                       <span className="font-mono tabular-nums text-[#ededed]">
                         {transform.brightness > 0
@@ -537,7 +537,7 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
 
                   <div className="space-y-1">
                     <div className="flex justify-between text-xs">
-                      <span className="text-[#a1a1a6]">Contrast</span>
+                      <span className="text-[#a1a1a6]">{t.frame.contrast}</span>
                       <span className="font-mono tabular-nums text-[#ededed]">
                         {transform.contrast > 0 ? `+${transform.contrast}` : transform.contrast}
                       </span>
@@ -557,7 +557,7 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
 
                   <div className="space-y-1">
                     <div className="flex justify-between text-xs">
-                      <span className="text-[#a1a1a6]">White balance</span>
+                      <span className="text-[#a1a1a6]">{t.frame.whiteBalance}</span>
                       <span className="font-mono tabular-nums text-[#ededed]">
                         {transform.warmth > 0 ? `+${transform.warmth}` : transform.warmth}
                       </span>
@@ -593,14 +593,14 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
                     disabled={!sourceImage}
                     className="h-11 flex-1 rounded-lg bg-[#ededed] px-4 text-xs font-medium text-[#0f0f10] hover:bg-white disabled:opacity-40 transition-colors duration-150 ease-unslop"
                   >
-                    Auto-center head
+                    {t.frame.autoCenterHead}
                   </button>
                   <button
                     type="button"
                     onClick={() => setTransform(DEFAULT_TRANSFORM)}
                     className="h-11 rounded-lg border border-[#ededed]/10 bg-[#232325] px-4 text-xs font-medium text-[#ededed] hover:bg-[#2c2c2f] transition-colors duration-150 ease-unslop"
                   >
-                    Reset
+                    {t.frame.reset}
                   </button>
                 </div>
               </div>
@@ -629,7 +629,6 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
             )}
           </div>
 
-          {/* Desktop Summary Bar (hidden on mobile since score & Download live in mobile header) */}
           <div className="hidden lg:flex studio-card items-center justify-between gap-3 rounded-xl px-4 py-3">
             <div className="flex items-center gap-2.5 text-xs">
               <span
@@ -642,11 +641,11 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
                 }`}
               />
               <span className="font-mono tabular-nums text-[#ededed]">
-                Compliance {complianceReport.score}%
+                {t.checks.complianceLabel} {complianceReport.score}%
               </span>
               {complianceReport.headHeightPct !== null && (
                 <span className="font-mono tabular-nums text-[#85858b]">
-                  · Head {Math.round(complianceReport.headHeightPct * 100)}%
+                  · {t.checks.headLabel} {Math.round(complianceReport.headHeightPct * 100)}%
                 </span>
               )}
             </div>
@@ -657,13 +656,13 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
               className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#ededed] px-3.5 text-xs font-medium text-[#0f0f10] hover:bg-white transition-colors duration-150 ease-unslop"
             >
               <Download className="h-4 w-4" strokeWidth={1.5} />
-              <span>Export</span>
+              <span>{t.checks.exportBtn}</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Bottom App Navigation Bar (flush inside 100dvh flex shell) */}
+      {/* Mobile Bottom App Navigation Bar */}
       <nav
         aria-label="Studio tools"
         className="shrink-0 -mx-3 mt-2 border-t border-[#ededed]/10 bg-[#0f0f10] pb-[env(safe-area-inset-bottom)] lg:hidden"

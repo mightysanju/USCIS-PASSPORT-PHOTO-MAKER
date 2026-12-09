@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Check, Download, FileImage, Grid3X3 } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 import { BackgroundSettings, PhotoPreset, TransformState } from '../types/photo';
 import { SegmentationOutput } from '../utils/aiSegmentation';
 import {
@@ -37,6 +38,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
   segmentation,
   estimatedKB,
 }) => {
+  const { t } = useLanguage();
   const [busyMode, setBusyMode] = useState<string | null>(null);
   const [lastDownloadInfo, setLastDownloadInfo] = useState<string | null>(null);
 
@@ -67,7 +69,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
         const sheetBlob = await generatePrintSheet(offscreen);
         const kb = Math.round(sheetBlob.size / 1024);
         triggerDownload(sheetBlob, `clearpass-${preset.id}-4x6-print-sheet.jpg`);
-        setLastDownloadInfo(`Downloaded 4×6 print sheet (1800×1200 px, 6 photos, ${kb} KB)`);
+        setLastDownloadInfo(`4×6 JPEG (1800×1200 px, 6×, ${kb} KB)`);
         return;
       }
 
@@ -75,7 +77,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
         const { blob, sizeBytes } = await exportUnderMaxBytes(offscreen, null, 'image/png');
         const kb = Math.round(sizeBytes / 1024);
         triggerDownload(blob, `clearpass-${preset.id}-${targetW}x${targetH}.png`);
-        setLastDownloadInfo(`Downloaded ${targetW}×${targetH} px PNG (${kb} KB)`);
+        setLastDownloadInfo(`${targetW}×${targetH} px PNG (${kb} KB)`);
         return;
       }
 
@@ -87,7 +89,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
       const kb = Math.round(sizeBytes / 1024);
       triggerDownload(blob, `clearpass-${preset.id}-${targetW}x${targetH}.jpg`);
       setLastDownloadInfo(
-        `Downloaded ${targetW}×${targetH} px JPEG (${kb} KB, quality ${Math.round(quality * 100)}%)`
+        `${targetW}×${targetH} px JPEG (${kb} KB · ${Math.round(quality * 100)}%)`
       );
     } finally {
       setBusyMode(null);
@@ -98,23 +100,23 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
     <div className="space-y-4">
       <div className="divide-y divide-[#ededed]/8 rounded-xl border border-[#ededed]/8 bg-[#141415] text-xs">
         <div className="flex items-center justify-between px-3.5 py-2.5">
-          <span className="text-[#a1a1a6]">Output format</span>
+          <span className="text-[#a1a1a6]">{t.exportPanel.outputFormat}</span>
           <span className="font-mono text-[#ededed]">
-            {isTransparentSelected ? 'PNG (Transparent)' : '24-bit sRGB JPEG'}
+            {isTransparentSelected ? t.exportPanel.pngTransparent : t.exportPanel.srgbJpeg}
           </span>
         </div>
         <div className="flex items-center justify-between px-3.5 py-2.5">
-          <span className="text-[#a1a1a6]">Standard / High-res</span>
+          <span className="text-[#a1a1a6]">{t.exportPanel.standardHighRes}</span>
           <span className="font-mono tabular-nums text-[#ededed]">
             {preset.standardWidth}×{preset.standardHeight} / {preset.hdWidth}×{preset.hdHeight} px
           </span>
         </div>
         <div className="flex items-center justify-between px-3.5 py-2.5">
-          <span className="text-[#a1a1a6]">Portal size cap</span>
+          <span className="text-[#a1a1a6]">{t.exportPanel.portalSizeCap}</span>
           <span className="font-mono tabular-nums text-[#4cc38a]">
             {preset.maxFileSizeKB
-              ? `≤ ${preset.maxFileSizeKB} KB (est. ${estimatedKB} KB)`
-              : `~${estimatedKB} KB`}
+              ? `≤ ${preset.maxFileSizeKB} KB (~${estimatedKB} KB)`
+              : `${t.exportPanel.noCap} (~${estimatedKB} KB)`}
           </span>
         </div>
       </div>
@@ -130,10 +132,10 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
             <Download className="h-4 w-4 shrink-0" strokeWidth={1.5} />
             <span>
               {busyMode === 'standard'
-                ? 'Optimizing JPEG'
+                ? t.exportPanel.optimizingJpeg
                 : preset.id === 'uscis'
-                ? 'Download USCIS photo (600×600)'
-                : `Download standard (${preset.standardWidth}×${preset.standardHeight})`}
+                ? t.exportPanel.downloadUscis
+                : `${t.exportPanel.downloadStandard} (${preset.standardWidth}×${preset.standardHeight})`}
             </span>
           </span>
           <span className="font-mono text-xs tabular-nums text-[#52525b]">
@@ -151,8 +153,8 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
             <FileImage className="h-4 w-4 text-[#a1a1a6]" strokeWidth={1.5} />
             <span>
               {busyMode === 'hd'
-                ? 'Rendering high-res'
-                : `Download high-res (${preset.hdWidth}×${preset.hdHeight} JPEG)`}
+                ? t.exportPanel.renderingHd
+                : `${t.exportPanel.downloadHd} (${preset.hdWidth}×${preset.hdHeight} JPEG)`}
             </span>
           </span>
           <span className="font-mono tabular-nums text-[#a1a1a6]">
@@ -171,8 +173,8 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
               <Grid3X3 className="h-4 w-4 text-[#a1a1a6]" strokeWidth={1.5} />
               <span>
                 {busyMode === 'sheet'
-                  ? 'Building 4×6 sheet'
-                  : 'Download 4×6 print sheet (6 photos)'}
+                  ? t.exportPanel.buildingSheet
+                  : t.exportPanel.downloadSheet}
               </span>
             </span>
             <span className="font-mono tabular-nums text-[#a1a1a6]">300 DPI</span>
@@ -190,10 +192,10 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
               <FileImage className="h-4 w-4 text-[#a1a1a6]" strokeWidth={1.5} />
               <span>
                 {busyMode === 'png'
-                  ? 'Exporting PNG'
+                  ? t.exportPanel.exportingPng
                   : isTransparentSelected
-                  ? 'Download transparent PNG'
-                  : 'Download lossless PNG'}
+                  ? t.exportPanel.downloadTransparentPng
+                  : t.exportPanel.downloadLosslessPng}
               </span>
             </span>
             <span className="font-mono text-[#a1a1a6]">PNG</span>

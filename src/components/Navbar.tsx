@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 import { BrandMark } from './BrandMark';
+import { LanguageToggle } from './LanguageToggle';
 
 interface NavbarProps {
   onNavigateStudio: (query?: string) => void;
@@ -8,6 +10,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ onNavigateStudio }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { t } = useLanguage();
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#1f1b16]/10 bg-[#f7f4ee]/95 backdrop-blur-sm">
@@ -17,37 +20,52 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateStudio }) => {
           className="flex items-center gap-2.5 text-[#1f1b16] hover:opacity-80 transition-opacity duration-150 ease-unslop"
         >
           <BrandMark className="h-5 w-5 text-[#1f1b16]" />
-          <span className="text-base font-medium tracking-tight">ClearPass Studio</span>
+          <span className="text-base font-medium tracking-tight">{t.common.brand}</span>
         </a>
 
         <nav className="hidden md:flex items-center gap-6 text-sm text-[#5e554a]">
-          <a href="#requirements" className="hover:text-[#1f1b16] transition-colors duration-150 ease-unslop">
-            Specifications
+          <a
+            href="#requirements"
+            className="hover:text-[#1f1b16] transition-colors duration-150 ease-unslop"
+          >
+            {t.common.specs}
           </a>
-          <a href="#how-it-works" className="hover:text-[#1f1b16] transition-colors duration-150 ease-unslop">
-            How it works
+          <a
+            href="#how-it-works"
+            className="hover:text-[#1f1b16] transition-colors duration-150 ease-unslop"
+          >
+            {t.common.howItWorks}
           </a>
-          <a href="#faq" className="hover:text-[#1f1b16] transition-colors duration-150 ease-unslop">
-            FAQ
+          <a
+            href="#faq"
+            className="hover:text-[#1f1b16] transition-colors duration-150 ease-unslop"
+          >
+            {t.common.faq}
           </a>
         </nav>
 
         <div className="flex items-center gap-2">
+          <LanguageToggle variant="warm" />
+
           <button
             type="button"
             onClick={() => onNavigateStudio()}
             className="hidden sm:inline-flex h-9 items-center justify-center rounded-lg bg-[#1f1b16] px-4 text-sm font-medium text-[#fdfbf7] hover:bg-[#352f27] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop"
           >
-            Open Studio
+            {t.common.openStudio}
           </button>
 
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#1f1b16]/10 bg-[#fdfbf7] text-[#1f1b16] md:hidden"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#1f1b16]/10 bg-[#fdfbf7] text-[#1f1b16] md:hidden"
           >
-            {menuOpen ? <X className="h-4 w-4" strokeWidth={1.5} /> : <Menu className="h-4 w-4" strokeWidth={1.5} />}
+            {menuOpen ? (
+              <X className="h-4 w-4" strokeWidth={1.5} />
+            ) : (
+              <Menu className="h-4 w-4" strokeWidth={1.5} />
+            )}
           </button>
         </div>
       </div>
@@ -60,21 +78,21 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateStudio }) => {
               onClick={() => setMenuOpen(false)}
               className="flex h-11 items-center rounded-lg px-3 text-[#1f1b16] hover:bg-[#efe9df]"
             >
-              Specifications
+              {t.common.specs}
             </a>
             <a
               href="#how-it-works"
               onClick={() => setMenuOpen(false)}
               className="flex h-11 items-center rounded-lg px-3 text-[#1f1b16] hover:bg-[#efe9df]"
             >
-              How it works
+              {t.common.howItWorks}
             </a>
             <a
               href="#faq"
               onClick={() => setMenuOpen(false)}
               className="flex h-11 items-center rounded-lg px-3 text-[#1f1b16] hover:bg-[#efe9df]"
             >
-              FAQ
+              {t.common.faq}
             </a>
             <button
               type="button"
@@ -84,7 +102,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateStudio }) => {
               }}
               className="mt-2 flex h-11 w-full items-center justify-center rounded-lg bg-[#1f1b16] px-4 text-sm font-medium text-[#fdfbf7]"
             >
-              Open Studio
+              {t.common.openStudio}
             </button>
           </div>
         </div>

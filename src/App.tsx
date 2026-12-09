@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { PHOTO_PRESETS } from './config/presets';
+import { LanguageProvider } from './i18n/LanguageContext';
 import { LandingPage } from './pages/LandingPage';
 import { StudioPage } from './pages/StudioPage';
 import { PresetId } from './types/photo';
@@ -12,7 +13,7 @@ interface RouteState {
 function parseRoute(): RouteState {
   const hash = window.location.hash;
   if (hash && hash.startsWith('#')) {
-    const raw = hash.slice(1); // e.g. "/studio?demo=1" or "/studio" or "/"
+    const raw = hash.slice(1);
     const qIdx = raw.indexOf('?');
     const hashPath = qIdx >= 0 ? raw.slice(0, qIdx) : raw;
     const hashSearch = qIdx >= 0 ? raw.slice(qIdx) : '';
@@ -23,12 +24,13 @@ function parseRoute(): RouteState {
   }
 
   return {
-    isStudio: window.location.pathname.endsWith('/studio') || window.location.pathname === '/studio',
+    isStudio:
+      window.location.pathname.endsWith('/studio') || window.location.pathname === '/studio',
     search: window.location.search,
   };
 }
 
-export function App() {
+function AppRouter() {
   const [route, setRoute] = useState<RouteState>(parseRoute);
 
   useEffect(() => {
@@ -70,6 +72,14 @@ export function App() {
   }
 
   return <LandingPage onNavigateStudio={handleOpenStudio} />;
+}
+
+export function App() {
+  return (
+    <LanguageProvider>
+      <AppRouter />
+    </LanguageProvider>
+  );
 }
 
 export default App;

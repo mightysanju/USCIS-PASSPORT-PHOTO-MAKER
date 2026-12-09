@@ -5,15 +5,18 @@ import { HeroSection } from '../components/HeroSection';
 import { HowItWorksSection } from '../components/HowItWorksSection';
 import { Navbar } from '../components/Navbar';
 import { RequirementsSection } from '../components/RequirementsSection';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface LandingPageProps {
   onNavigateStudio: (query?: string) => void;
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateStudio }) => {
+  const { t } = useLanguage();
+
   useEffect(() => {
-    document.title = 'ClearPass Studio — USCIS & US Passport Photo Maker (2×2 in, ≤240 KB)';
-  }, []);
+    document.title = t.landing.title;
+  }, [t.landing.title]);
 
   return (
     <div className="theme-warm min-h-screen overflow-x-hidden">

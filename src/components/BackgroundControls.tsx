@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle, Check } from 'lucide-react';
 import { BACKGROUND_OPTIONS } from '../config/presets';
+import { useLanguage } from '../i18n/LanguageContext';
 import { BackgroundSettings, PhotoPreset } from '../types/photo';
 
 interface BackgroundControlsProps {
@@ -16,6 +17,7 @@ export const BackgroundControls: React.FC<BackgroundControlsProps> = ({
   engineType,
   onChangeBg,
 }) => {
+  const { t } = useLanguage();
   const uscisOptions = BACKGROUND_OPTIONS.filter((b) => b.category === 'uscis');
   const studioOptions = BACKGROUND_OPTIONS.filter(
     (b) => b.category === 'studio' && (b.type !== 'transparent' || preset.supportsTransparentExport)
@@ -27,16 +29,15 @@ export const BackgroundControls: React.FC<BackgroundControlsProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Master Toggle */}
       <div className="flex items-center justify-between rounded-xl border border-[#ededed]/8 bg-[#141415] p-3">
         <div>
-          <div className="text-sm font-medium text-[#ededed]">Background replacement</div>
+          <div className="text-sm font-medium text-[#ededed]">{t.background.title}</div>
           <div className="text-xs text-[#85858b]">
             {engineType === 'mediapipe'
-              ? 'MediaPipe segmentation active'
+              ? t.background.engineMediapipe
               : engineType === 'fallback'
-              ? 'On-device adaptive matting'
-              : 'Non-distorting subject cutout'}
+              ? t.background.engineFallback
+              : t.background.engineDefault}
           </div>
         </div>
 
@@ -62,19 +63,15 @@ export const BackgroundControls: React.FC<BackgroundControlsProps> = ({
       {showUscisWarning && (
         <div className="flex items-start gap-2.5 rounded-xl border border-[#e5484d]/35 bg-[#e5484d]/10 p-3 text-xs text-[#ededed]">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#e5484d]" strokeWidth={1.5} />
-          <div>
-            USCIS rules require a plain white or off-white background. Switch back to Pure White
-            before submitting.
-          </div>
+          <div>{t.background.uscisWarning}</div>
         </div>
       )}
 
       <div className={bgSettings.enabled ? 'space-y-4' : 'pointer-events-none opacity-45 space-y-4'}>
-        {/* USCIS Compliant Swatches */}
         <div>
           <div className="mb-2 flex items-center justify-between text-xs">
-            <span className="text-[#a1a1a6]">USCIS compliant</span>
-            <span className="font-mono text-[#4cc38a]">Required for US visa</span>
+            <span className="text-[#a1a1a6]">{t.background.uscisCompliant}</span>
+            <span className="font-mono text-[#4cc38a]">{t.background.requiredForUsVisa}</span>
           </div>
           <div className="grid grid-cols-2 gap-2">
             {uscisOptions.map((opt) => {
@@ -98,19 +95,18 @@ export const BackgroundControls: React.FC<BackgroundControlsProps> = ({
                   >
                     {active && <Check className="h-3.5 w-3.5 text-[#0f0f10]" strokeWidth={2} />}
                   </span>
-                  <span>{opt.label}</span>
+                  <span>{t.background.options[opt.id] ?? opt.label}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Studio / Profile Backdrops */}
         <div>
           <div className="mb-2 flex items-center justify-between text-xs">
-            <span className="text-[#a1a1a6]">Profile studio backdrops</span>
+            <span className="text-[#a1a1a6]">{t.background.studioBackdrops}</span>
             {preset.requiresWhiteBg && (
-              <span className="text-[#85858b]">For Profile Pic mode</span>
+              <span className="text-[#85858b]">{t.background.forProfileMode}</span>
             )}
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -148,7 +144,7 @@ export const BackgroundControls: React.FC<BackgroundControlsProps> = ({
                     }`}
                     style={swatchStyle}
                   />
-                  <span className="truncate">{opt.label}</span>
+                  <span className="truncate">{t.background.options[opt.id] ?? opt.label}</span>
                 </button>
               );
             })}
@@ -173,18 +169,17 @@ export const BackgroundControls: React.FC<BackgroundControlsProps> = ({
                 }
                 className="h-4 w-4 cursor-pointer rounded border-0 bg-transparent p-0"
               />
-              <span className="truncate">Custom</span>
+              <span className="truncate">{t.background.custom}</span>
             </label>
           </div>
         </div>
 
-        {/* Matting Refinement */}
         <div className="space-y-3 rounded-xl border border-[#ededed]/8 bg-[#141415] p-3">
-          <div className="text-xs font-medium text-[#ededed]">Cutout edge refinement</div>
+          <div className="text-xs font-medium text-[#ededed]">{t.background.refinementTitle}</div>
 
           <div className="space-y-1">
             <div className="flex justify-between text-xs text-[#a1a1a6]">
-              <span>Edge feather</span>
+              <span>{t.background.edgeFeather}</span>
               <span className="font-mono tabular-nums text-[#ededed]">
                 {bgSettings.feather.toFixed(1)} px
               </span>
@@ -204,7 +199,7 @@ export const BackgroundControls: React.FC<BackgroundControlsProps> = ({
 
           <div className="space-y-1">
             <div className="flex justify-between text-xs text-[#a1a1a6]">
-              <span>Cutout sensitivity</span>
+              <span>{t.background.cutoutSensitivity}</span>
               <span className="font-mono tabular-nums text-[#ededed]">
                 {Math.round(bgSettings.sensitivity * 100)}%
               </span>
@@ -225,7 +220,7 @@ export const BackgroundControls: React.FC<BackgroundControlsProps> = ({
           {bgSettings.selectedOptionId === 'blur-bokeh' && (
             <div className="space-y-1">
               <div className="flex justify-between text-xs text-[#a1a1a6]">
-                <span>Bokeh blur strength</span>
+                <span>{t.background.bokehStrength}</span>
                 <span className="font-mono tabular-nums text-[#ededed]">
                   {bgSettings.blurAmount} px
                 </span>

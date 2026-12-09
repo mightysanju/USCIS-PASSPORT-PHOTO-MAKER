@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Camera, Check, Upload, VideoOff } from 'lucide-react';
 import { CameraController } from '../hooks/useCamera';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface CameraCaptureProps {
   camera: CameraController;
@@ -13,6 +14,7 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
   onUploadFile,
   onTryDemo,
 }) => {
+  const { t } = useLanguage();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [dragOver, setDragOver] = useState(false);
 
@@ -37,12 +39,8 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
         <div className="rounded-xl border border-[#4cc38a]/25 bg-[#141415] p-4 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-sm font-medium text-[#ededed]">
-                Camera active in viewfinder
-              </div>
-              <div className="text-xs text-[#a1a1a6]">
-                Align your head inside the green oval and eyes inside the blue band
-              </div>
+              <div className="text-sm font-medium text-[#ededed]">{t.capture.activeTitle}</div>
+              <div className="text-xs text-[#a1a1a6]">{t.capture.activeSubtitle}</div>
             </div>
             <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#4cc38a]" />
           </div>
@@ -57,8 +55,8 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
               <Camera className="h-4 w-4" strokeWidth={1.5} />
               <span>
                 {camera.countdown !== null
-                  ? `Capturing in ${camera.countdown}`
-                  : 'Capture photo'}
+                  ? `${t.canvas.capturingIn} ${camera.countdown}`
+                  : t.canvas.capturePhoto}
               </span>
             </button>
 
@@ -68,7 +66,7 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
               className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#e5484d]/35 bg-[#232325] px-4 text-xs font-medium text-[#e5484d] hover:bg-[#2c2c2f] transition-colors duration-150 ease-unslop"
             >
               <VideoOff className="h-4 w-4" strokeWidth={1.5} />
-              <span>Stop</span>
+              <span>{t.canvas.stop}</span>
             </button>
           </div>
         </div>
@@ -92,12 +90,8 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
             className="hidden"
           />
 
-          <p className="text-sm font-medium text-[#ededed]">
-            Capture with camera or upload a portrait
-          </p>
-          <p className="mt-1 text-xs text-[#a1a1a6]">
-            Drop a JPEG, PNG, or HEIC photo here, or start your live camera in the viewfinder
-          </p>
+          <p className="text-sm font-medium text-[#ededed]">{t.capture.idleTitle}</p>
+          <p className="mt-1 text-xs text-[#a1a1a6]">{t.capture.idleSubtitle}</p>
 
           {camera.cameraError && (
             <div className="mt-3 rounded-lg border border-[#e5484d]/35 bg-[#e5484d]/10 px-3 py-2 text-xs text-[#ededed]">
@@ -112,7 +106,7 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#ededed] px-4 text-sm font-medium text-[#0f0f10] hover:bg-white active:scale-[0.98] transition-[background-color,transform] duration-150 ease-unslop"
             >
               <Camera className="h-4 w-4" strokeWidth={1.5} />
-              <span>Open live camera</span>
+              <span>{t.capture.openLiveCamera}</span>
             </button>
 
             <div className="grid grid-cols-2 gap-2">
@@ -122,7 +116,7 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#ededed]/10 bg-[#232325] px-3 text-xs font-medium text-[#ededed] hover:bg-[#2c2c2f] transition-colors duration-150 ease-unslop"
               >
                 <Upload className="h-4 w-4 text-[#a1a1a6]" strokeWidth={1.5} />
-                <span>Upload image</span>
+                <span>{t.capture.uploadImage}</span>
               </button>
 
               <button
@@ -130,7 +124,7 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
                 onClick={onTryDemo}
                 className="inline-flex h-11 items-center justify-center rounded-lg border border-[#ededed]/10 bg-[#232325] px-3 text-xs font-medium text-[#ededed] hover:bg-[#2c2c2f] transition-colors duration-150 ease-unslop"
               >
-                Use demo portrait
+                {t.capture.useDemo}
               </button>
             </div>
           </div>
@@ -139,12 +133,8 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
 
       {/* Quick USCIS Posing Guide */}
       <div className="rounded-xl border border-[#ededed]/8 bg-[#141415] p-3.5 space-y-2 text-xs text-[#a1a1a6]">
-        <div className="font-medium text-[#ededed]">Before you capture</div>
-        {[
-          'Remove eyeglasses so both eyes are clearly visible with zero glare',
-          'Face even indoor daylight or a window to avoid shadows on one side',
-          'Keep a neutral expression with mouth closed and shoulders square',
-        ].map((tip) => (
+        <div className="font-medium text-[#ededed]">{t.capture.beforeYouCapture}</div>
+        {t.capture.tips.map((tip) => (
           <div key={tip} className="flex items-start gap-2">
             <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4cc38a]" strokeWidth={1.5} />
             <span>{tip}</span>
