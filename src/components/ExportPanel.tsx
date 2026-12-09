@@ -1,11 +1,18 @@
 import React, { useState } from 'react';
 import { Check, Download, FileImage, Grid3X3 } from 'lucide-react';
+import { UscisFormCode } from '../config/uscisForms';
 import { useLanguage } from '../i18n/LanguageContext';
-import { BackgroundSettings, PhotoPreset, TransformState } from '../types/photo';
+import {
+  BackgroundSettings,
+  PhotoPreset,
+  PrintPaperSize,
+  TransformState,
+} from '../types/photo';
 import { SegmentationOutput } from '../utils/aiSegmentation';
 import {
   exportUnderMaxBytes,
   generatePrintSheet,
+  PRINT_PAPER_SPECS,
   renderPassportCanvas,
   resolveBackgroundOption,
 } from '../utils/imageEngine';
@@ -17,6 +24,7 @@ interface ExportPanelProps {
   bgSettings: BackgroundSettings;
   segmentation: SegmentationOutput | null;
   estimatedKB: number;
+  uscisFormCode?: UscisFormCode;
 }
 
 function triggerDownload(blob: Blob, filename: string) {
@@ -37,14 +45,21 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
   bgSettings,
   segmentation,
   estimatedKB,
+  uscisFormCode,
 }) => {
   const { t } = useLanguage();
   const [busyMode, setBusyMode] = useState<string | null>(null);
+  const [paperSize, setPaperSize] = useState<PrintPaperSize>('4x6');
   const [showCutLines, setShowCutLines] = useState(true);
   const [lastDownloadInfo, setLastDownloadInfo] = useState<string | null>(null);
 
   const bgOpt = resolveBackgroundOption(bgSettings);
   const isTransparentSelected = bgSettings.enabled && bgOpt.type === 'transparent';
+  const paperSpec = PRINT_PAPER_SPECS[paperSize];
+  const filePrefix =
+    preset.id === 'uscis' && uscisFormCode
+      ? `clearpass-uscis-${uscisFormCode}`
+      : `clearpass-${preset.id}`;
 
   const handleExport = async (mode: 'standard' | 'hd' | 'sheet' | 'png') => {
     if (!sourceImage) return;
@@ -67,17 +82,19 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
       });
 
       if (mode === 'sheet') {
-        const sheetBlob = await generatePrintSheet(offscreen, { showCutLines });
+        const sheetBlob = await generatePrintSheet(offscreen, { paperSize, showCutLines });
         const kb = Math.round(sheetBlob.size / 1024);
-        triggerDownload(sheetBlob, `clearpass-${preset.id}-4x6-print-sheet.jpg`);
-        setLastDownloadInfo(`4×6 JPEG (1800×1200 px, 6×, ${kb} KB)`);
+        triggerDownload(sheetBlob, `${filePrefix}-${paperSize}-print-sheet.jpg`);
+        setLastDownloadInfo(
+          `${paperSpec.label} JPEG (${paperSpec.width}×${paperSpec.height} px, ${paperSpec.count}×, ${kb} KB)`
+        );
         return;
       }
 
       if (mode === 'png') {
         const { blob, sizeBytes } = await exportUnderMaxBytes(offscreen, null, 'image/png');
         const kb = Math.round(sizeBytes / 1024);
-        triggerDownload(blob, `clearpass-${preset.id}-${targetW}x${targetH}.png`);
+        triggerDownload(blob, `${filePrefix}-${targetW}x${targetH}.png`);
         setLastDownloadInfo(`${targetW}×${targetH} px PNG (${kb} KB)`);
         return;
       }
@@ -88,7 +105,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
         'image/jpeg'
       );
       const kb = Math.round(sizeBytes / 1024);
-      triggerDownload(blob, `clearpass-${preset.id}-${targetW}x${targetH}.jpg`);
+      triggerDownload(blob, `${filePrefix}-${targetW}x${targetH}.jpg`);
       setLastDownloadInfo(
         `${targetW}×${targetH} px JPEG (${kb} KB · ${Math.round(quality * 100)}%)`
       );
@@ -186,13 +203,13 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
         )}
       </div>
 
-      {/* Dedicated 4x6 Printable Sheet Card */}
+      {/* Dedicated Printable Sheet Templates (4x6, 5x7, US Letter) */}
       <div className="rounded-xl border border-[#ededed]/12 bg-[#141415] p-3.5 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <div className="text-xs font-medium text-[#ededed]">{t.exportPanel.printSheetTitle}</div>
+            <div className="text-xs font-medium text-[#ededed]">{t.exportPanel.printSheetHeader}</div>
             <div className="font-mono text-xs tabular-nums text-[#85858b]">
-              {t.exportPanel.printSheetSubtitle}
+              {paperSpec.width} × {paperSpec.height} px · 300 DPI · {paperSpec.count}×
             </div>
           </div>
 
@@ -208,20 +225,45 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
           </button>
         </div>
 
-        {/* Visual 3x2 4x6 Layout Preview */}
+        {/* Paper Size Selector */}
+        <div className="grid grid-cols-3 gap-1.5" role="group" aria-label={t.exportPanel.paperSizeLabel}>
+          {(['4x6', '5x7', 'letter'] as PrintPaperSize[]).map((size) => {
+            const active = paperSize === size;
+            return (
+              <button
+                key={size}
+                type="button"
+                onClick={() => setPaperSize(size)}
+                className={`h-8 rounded-md px-2 font-mono text-xs font-medium tabular-nums transition-colors duration-150 ease-unslop ${
+                  active
+                    ? 'graphite-active text-[#ededed]'
+                    : 'border border-[#ededed]/8 bg-[#19191b] text-[#a1a1a6] hover:text-[#ededed]'
+                }`}
+              >
+                {t.exportPanel.paperSizes[size]}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Dynamic Live Grid Preview */}
         <div className="flex items-center gap-3">
           <div
             aria-hidden="true"
-            className="grid grid-cols-3 grid-rows-2 gap-0.5 rounded bg-white p-1 w-24 h-16 shrink-0 border border-[#ededed]/20"
+            className={`grid gap-0.5 rounded bg-white p-1 shrink-0 border border-[#ededed]/20 ${
+              paperSize === 'letter'
+                ? 'grid-cols-3 grid-rows-4 w-16 h-20'
+                : 'grid-cols-3 grid-rows-2 w-24 h-16'
+            }`}
           >
-            {Array.from({ length: 6 }).map((_, idx) => (
+            {Array.from({ length: paperSpec.count }).map((_, idx) => (
               <div
                 key={idx}
                 className={`flex items-center justify-center bg-[#f1f5f9] ${
                   showCutLines ? 'border border-[#cbd5e1]' : ''
                 }`}
               >
-                <span className="h-2.5 w-2.5 rounded-full bg-[#94a3b8]" />
+                <span className="h-2 w-2 rounded-full bg-[#94a3b8]" />
               </div>
             ))}
           </div>
@@ -239,10 +281,10 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
             <span>
               {busyMode === 'sheet'
                 ? t.exportPanel.buildingSheet
-                : t.exportPanel.downloadSheet}
+                : `${t.common.download} ${t.exportPanel.paperSizes[paperSize]}`}
             </span>
           </span>
-          <span className="font-mono tabular-nums text-[#4cc38a]">4×6 · 300 DPI</span>
+          <span className="font-mono tabular-nums text-[#4cc38a]">{paperSpec.label} · 300 DPI</span>
         </button>
       </div>
 

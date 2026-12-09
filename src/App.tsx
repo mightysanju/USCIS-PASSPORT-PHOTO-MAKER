@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { PHOTO_PRESETS } from './config/presets';
+import { USCIS_FORMS, UscisFormCode } from './config/uscisForms';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { LandingPage } from './pages/LandingPage';
 import { PolicyKind, PolicyPage } from './pages/PolicyPage';
@@ -75,12 +76,16 @@ function AppRouter() {
     const presetParam = params.get('preset') as PresetId | null;
     const validPresetId: PresetId =
       presetParam && presetParam in PHOTO_PRESETS ? presetParam : 'uscis';
+    const formParam = params.get('form') as UscisFormCode | null;
+    const validFormCode: UscisFormCode =
+      formParam && USCIS_FORMS.some((f) => f.code === formParam) ? formParam : 'I-765';
     const autoDemo = params.get('demo') === '1';
     const autoCamera = params.get('camera') === '1';
 
     return (
       <StudioPage
         initialPresetId={validPresetId}
+        initialFormCode={validFormCode}
         autoDemo={autoDemo}
         autoCamera={autoCamera}
         onNavigateHome={handleNavigateHome}

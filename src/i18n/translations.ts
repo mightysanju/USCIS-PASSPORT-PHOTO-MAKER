@@ -54,9 +54,15 @@ export interface TranslationDict {
     privacyLink: string;
     termsLink: string;
     aboutLink: string;
+    formsTitle: string;
+    formsSubhead: string;
+    formsOpenBtn: string;
+    pharmacyTitle: string;
+    pharmacyDesc: string;
   };
   studio: {
     titlePrefix: string;
+    uscisFormLabel: string;
     categories: {
       uscis: string;
       uscisShort: string;
@@ -183,6 +189,13 @@ export interface TranslationDict {
     cutLinesOn: string;
     cutLinesOff: string;
     printSheetTip: string;
+    paperSizeLabel: string;
+    printSheetHeader: string;
+    paperSizes: {
+      '4x6': string;
+      '5x7': string;
+      letter: string;
+    };
   };
   policies: {
     lastUpdated: string;
@@ -322,9 +335,17 @@ export const TRANSLATIONS: Record<Lang, TranslationDict> = {
       privacyLink: 'Privacy Policy',
       termsLink: 'Terms',
       aboutLink: 'About',
+      formsTitle: 'Supported USCIS & US Visa forms',
+      formsSubhead:
+        'Select your exact immigration or visa form to open the studio pre-configured for 2×2 inch prints and ≤240 KB digital submission.',
+      formsOpenBtn: 'Prepare photo',
+      pharmacyTitle: 'Save on printing at CVS, Walgreens, or Walmart',
+      pharmacyDesc:
+        'Download a 4×6 in (6 photos), 5×7 in (6 photos), or 8.5×11 in Letter (12 photos) 300 DPI sheet and print it as a regular photo for pennies.',
     },
     studio: {
       titlePrefix: 'Photo Studio',
+      uscisFormLabel: 'USCIS form',
       categories: {
         uscis: 'USCIS / US Visa',
         uscisShort: 'USCIS',
@@ -503,7 +524,14 @@ export const TRANSLATIONS: Record<Lang, TranslationDict> = {
         cutLinesLabel: 'Cut guides',
         cutLinesOn: 'On',
         cutLinesOff: 'Off',
-        printSheetTip: 'Print as a standard 4×6 in photo at any pharmacy kiosk or home printer without scaling.',
+        printSheetTip: 'Print as a standard photo at any pharmacy kiosk (CVS, Walgreens, Walmart) or home printer without scaling.',
+        paperSizeLabel: 'Paper size',
+        printSheetHeader: 'Printable Sheet Template',
+        paperSizes: {
+          '4x6': '4×6 in (6×)',
+          '5x7': '5×7 in (6×)',
+          letter: '8.5×11 in (12×)',
+        },
       },
       policies: {
         lastUpdated: 'Updated December 2026',
@@ -683,9 +711,17 @@ export const TRANSLATIONS: Record<Lang, TranslationDict> = {
       privacyLink: 'Privacidad',
       termsLink: 'Términos',
       aboutLink: 'Acerca de',
+      formsTitle: 'Formularios USCIS y Visa EE. UU. compatibles',
+      formsSubhead:
+        'Elige tu formulario de inmigración o visa para abrir el estudio preconfigurado en 2×2 pulgadas y archivo digital ≤240 KB.',
+      formsOpenBtn: 'Preparar foto',
+      pharmacyTitle: 'Ahorra imprimiendo en CVS, Walgreens o Walmart',
+      pharmacyDesc:
+        'Descarga una lámina de 300 DPI en 4×6 pulg. (6 fotos), 5×7 pulg. (6 fotos) o Carta 8.5×11 pulg. (12 fotos) e imprímela como fotografía estándar.',
     },
     studio: {
       titlePrefix: 'Estudio de Fotos',
+      uscisFormLabel: 'Formulario',
       categories: {
         uscis: 'USCIS / Visa EE. UU.',
         uscisShort: 'USCIS',
@@ -864,7 +900,14 @@ export const TRANSLATIONS: Record<Lang, TranslationDict> = {
         cutLinesLabel: 'Guías de corte',
         cutLinesOn: 'Sí',
         cutLinesOff: 'No',
-        printSheetTip: 'Imprime como foto estándar de 4×6 pulgadas en farmacia o en casa sin ajustar escala.',
+        printSheetTip: 'Imprime como fotografía estándar en farmacia (CVS, Walgreens, Walmart) o en casa sin ajustar la escala.',
+        paperSizeLabel: 'Tamaño de hoja',
+        printSheetHeader: 'Plantilla Imprimible',
+        paperSizes: {
+          '4x6': '4×6 pulg. (6×)',
+          '5x7': '5×7 pulg. (6×)',
+          letter: 'Carta (12×)',
+        },
       },
       policies: {
         lastUpdated: 'Actualizado en diciembre de 2026',

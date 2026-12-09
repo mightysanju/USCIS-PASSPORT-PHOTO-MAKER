@@ -6,6 +6,7 @@ import {
   ComplianceReport,
   FaceDetectionResult,
   PhotoPreset,
+  PrintPaperSize,
   TransformState,
 } from '../types/photo';
 import { buildRefinedAlphaCanvas, SegmentationOutput } from './aiSegmentation';
@@ -110,9 +111,15 @@ export function computeAutoFrameTransform(
   const offsetX = Number(((0.5 - face.centerX) * drawWNorm).toFixed(3));
   const offsetY = Number((targetEyeYNorm - 0.5 - (eyeSrcY - 0.5) * drawHNorm).toFixed(3));
 
+  const autoRotation =
+    Math.abs(face.headTiltDeg) >= 0.8 && Math.abs(face.headTiltDeg) <= 10
+      ? Number(Math.max(-6, Math.min(6, -face.headTiltDeg)).toFixed(1))
+      : 0;
+
   return {
     ...DEFAULT_TRANSFORM,
     zoom,
+    rotation: autoRotation,
     offsetX: Math.max(-0.45, Math.min(0.45, offsetX)),
     offsetY: Math.max(-0.45, Math.min(0.45, offsetY)),
   };
@@ -346,18 +353,29 @@ export async function exportUnderMaxBytes(
   };
 }
 
+export const PRINT_PAPER_SPECS: Record<
+  PrintPaperSize,
+  { width: number; height: number; cols: number; rows: number; count: number; label: string }
+> = {
+  '4x6': { width: 1800, height: 1200, cols: 3, rows: 2, count: 6, label: '4×6 in' },
+  '5x7': { width: 2100, height: 1500, cols: 3, rows: 2, count: 6, label: '5×7 in' },
+  letter: { width: 2550, height: 3300, cols: 3, rows: 4, count: 12, label: '8.5×11 in' },
+};
+
 /**
- * Generates an 1800x1200 px (4x6 inch @ 300 DPI) printable JPEG sheet
- * tiled with six 2x2 inch (600x600 px) photos and optional cut marks.
+ * Generates a 300 DPI printable JPEG sheet (4×6, 5×7, or US Letter)
+ * tiled with exact 2×2 inch (600×600 px) photos and optional cut guides.
  */
 export async function generatePrintSheet(
   singlePhotoCanvas: HTMLCanvasElement,
-  options: { showCutLines?: boolean } = {}
+  options: { paperSize?: PrintPaperSize; showCutLines?: boolean } = {}
 ): Promise<Blob> {
-  const { showCutLines = true } = options;
+  const { paperSize = '4x6', showCutLines = true } = options;
+  const spec = PRINT_PAPER_SPECS[paperSize];
+
   const sheet = document.createElement('canvas');
-  sheet.width = 1800; // 6 in @ 300 DPI
-  sheet.height = 1200; // 4 in @ 300 DPI
+  sheet.width = spec.width;
+  sheet.height = spec.height;
   const ctx = sheet.getContext('2d')!;
 
   ctx.fillStyle = '#FFFFFF';
@@ -370,10 +388,15 @@ export async function generatePrintSheet(
   const drawW = singlePhotoCanvas.width * scale;
   const drawH = singlePhotoCanvas.height * scale;
 
-  for (let row = 0; row < 2; row++) {
-    for (let col = 0; col < 3; col++) {
-      const x = col * tileSize;
-      const y = row * tileSize;
+  const totalGridW = spec.cols * tileSize;
+  const totalGridH = spec.rows * tileSize;
+  const marginX = Math.floor((spec.width - totalGridW) / 2);
+  const marginY = Math.floor((spec.height - totalGridH) / 2);
+
+  for (let row = 0; row < spec.rows; row++) {
+    for (let col = 0; col < spec.cols; col++) {
+      const x = marginX + col * tileSize;
+      const y = marginY + row * tileSize;
       const dx = x + (tileSize - drawW) / 2;
       const dy = y + (tileSize - drawH) / 2;
 
@@ -592,7 +615,7 @@ export function analyzeCompliance(params: {
     });
   }
 
-  // 6. Lighting Evenness (informational / bonus)
+  // 6. Lighting Evenness, Head Tilt & Blur / Focus Checks
   if (face) {
     checks.push({
       id: 'lighting',
@@ -602,6 +625,27 @@ export function analyzeCompliance(params: {
           ? 'Even left-to-right facial illumination with minimal shadow.'
           : 'Slight directional shadow detected; verify even lighting across cheeks.',
       status: face.lightingBalanceScore >= 80 ? 'pass' : 'warn',
+    });
+
+    const netTilt = Math.abs(Number((face.headTiltDeg + transform.rotation).toFixed(1)));
+    checks.push({
+      id: 'tilt',
+      label: `Head Tilt: ${netTilt.toFixed(1)}°`,
+      detail:
+        netTilt <= 3.5
+          ? 'Face is squarely aligned horizontally with no head tilt.'
+          : 'Head looks tilted. Click Auto-Frame or adjust Rotation in Frame tab.',
+      status: netTilt <= 3.5 ? 'pass' : 'warn',
+    });
+
+    checks.push({
+      id: 'blur',
+      label: `Focus & Sharpness: ${face.sharpnessScore}%`,
+      detail:
+        face.sharpnessScore >= 52
+          ? 'Portrait is crisp and in focus without motion blur.'
+          : 'Image appears soft or slightly blurred; retake in brighter light.',
+      status: face.sharpnessScore >= 52 ? 'pass' : 'warn',
     });
   }
 

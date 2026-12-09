@@ -67,6 +67,8 @@ export interface BackgroundSettings {
   blurAmount: number; // 6 to 28 px for bokeh mode
 }
 
+export type PrintPaperSize = '4x6' | '5x7' | 'letter';
+
 export interface FaceDetectionResult {
   detected: boolean;
   // Normalized [0..1] coordinates in source image space
@@ -76,6 +78,8 @@ export interface FaceDetectionResult {
   rightEye: { x: number; y: number } | null;
   centerX: number;
   lightingBalanceScore: number; // 0..100 (left vs right face illumination uniformity)
+  sharpnessScore: number; // 0..100 (Laplacian edge sharpness over face region)
+  headTiltDeg: number; // degrees [-25..25] from eye line
   engine: 'mediapipe' | 'fallback';
 }
 

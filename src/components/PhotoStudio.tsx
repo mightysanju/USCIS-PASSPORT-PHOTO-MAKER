@@ -8,6 +8,7 @@ import {
   Sliders,
 } from 'lucide-react';
 import { PHOTO_PRESETS } from '../config/presets';
+import { USCIS_FORMS, UscisFormCode } from '../config/uscisForms';
 import { useCamera } from '../hooks/useCamera';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
@@ -37,6 +38,8 @@ type StudioTab = 'capture' | 'background' | 'frame' | 'checks' | 'export';
 interface PhotoStudioProps {
   activePresetId: PresetId;
   onSelectPreset: (id: PresetId) => void;
+  activeFormCode?: UscisFormCode;
+  onSelectFormCode?: (code: UscisFormCode) => void;
   externalSourceImage: HTMLImageElement | null;
   cameraAutoStartSignal: number;
   onComplianceSummaryChange?: (score: number, status: 'ready' | 'review' | 'action-needed') => void;
@@ -46,6 +49,8 @@ interface PhotoStudioProps {
 export const PhotoStudio: React.FC<PhotoStudioProps> = ({
   activePresetId,
   onSelectPreset,
+  activeFormCode = 'I-765',
+  onSelectFormCode,
   externalSourceImage,
   cameraAutoStartSignal,
   onComplianceSummaryChange,
@@ -301,6 +306,25 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
           <span>{t.studio.categories.globalId}</span>
         </button>
 
+        {preset.category === 'uscis' && onSelectFormCode && (
+          <div className="flex shrink-0 items-center gap-1.5 pl-1 border-l border-[#ededed]/10">
+            {USCIS_FORMS.map((form) => (
+              <button
+                key={form.code}
+                type="button"
+                onClick={() => onSelectFormCode(form.code)}
+                className={`h-8 shrink-0 rounded-lg px-2.5 font-mono text-xs font-medium transition-colors duration-150 ease-unslop ${
+                  form.code === activeFormCode
+                    ? 'graphite-active text-[#ededed]'
+                    : 'border border-[#ededed]/8 bg-[#19191b] text-[#a1a1a6]'
+                }`}
+              >
+                {form.code}
+              </button>
+            ))}
+          </div>
+        )}
+
         {presetsInCategory.length > 1 && (
           <div className="flex shrink-0 items-center gap-1.5 pl-1 border-l border-[#ededed]/10">
             {presetsInCategory.map((item) => (
@@ -374,6 +398,26 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
           </button>
         </div>
       </div>
+
+      {preset.category === 'uscis' && onSelectFormCode && (
+        <div className="hidden lg:flex mt-3 flex-wrap items-center gap-2">
+          <span className="text-xs text-[#85858b]">{t.studio.uscisFormLabel}</span>
+          {USCIS_FORMS.map((form) => (
+            <button
+              key={form.code}
+              type="button"
+              onClick={() => onSelectFormCode(form.code)}
+              className={`h-8 rounded-md px-3 font-mono text-xs font-medium transition-colors duration-150 ease-unslop ${
+                form.code === activeFormCode
+                  ? 'graphite-active text-[#ededed]'
+                  : 'border border-[#ededed]/8 bg-[#19191b] text-[#a1a1a6] hover:text-[#ededed]'
+              }`}
+            >
+              {form.code}
+            </button>
+          ))}
+        </div>
+      )}
 
       {presetsInCategory.length > 1 && (
         <div className="hidden lg:flex mt-3 flex-wrap items-center gap-2">
@@ -634,6 +678,7 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
                 bgSettings={bgSettings}
                 segmentation={segmentation}
                 estimatedKB={complianceReport.estimatedKB}
+                uscisFormCode={activeFormCode}
               />
             )}
             </div>

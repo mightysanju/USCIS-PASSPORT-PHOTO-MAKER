@@ -5,6 +5,7 @@ import { HeroSection } from '../components/HeroSection';
 import { HowItWorksSection } from '../components/HowItWorksSection';
 import { Navbar } from '../components/Navbar';
 import { RequirementsSection } from '../components/RequirementsSection';
+import { UscisFormsSection } from '../components/UscisFormsSection';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface LandingPageProps {
@@ -23,6 +24,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateStudio }) =>
       <Navbar onNavigateStudio={onNavigateStudio} />
       <main>
         <HeroSection onOpenStudio={onNavigateStudio} />
+        <UscisFormsSection onOpenFormInStudio={(code) => onNavigateStudio(`form=${code}`)} />
         <RequirementsSection />
         <HowItWorksSection onOpenStudio={onNavigateStudio} />
         <FaqSection />

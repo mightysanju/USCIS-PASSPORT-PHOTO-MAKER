@@ -124,6 +124,66 @@ function computeLightingBalance(
 }
 
 /**
+ * Estimates facial focus / sharpness (0..100) via Laplacian energy over the face box
+ * to catch motion blur or out-of-focus uploads.
+ */
+function computeFaceSharpness(
+  imageData: ImageData,
+  headTopY: number,
+  chinY: number,
+  centerX: number
+): number {
+  const { width, height, data } = imageData;
+  const yStart = Math.max(1, Math.floor(headTopY * height));
+  const yEnd = Math.min(height - 2, Math.floor(chinY * height));
+  const cx = Math.floor(centerX * width);
+  const halfW = Math.max(12, Math.floor(width * 0.14));
+  const xStart = Math.max(1, cx - halfW);
+  const xEnd = Math.min(width - 2, cx + halfW);
+
+  let energySum = 0;
+  let count = 0;
+
+  const lumaAt = (x: number, y: number) => {
+    const idx = (y * width + x) * 4;
+    return 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+  };
+
+  for (let y = yStart; y <= yEnd; y += 2) {
+    for (let x = xStart; x <= xEnd; x += 2) {
+      const center = lumaAt(x, y);
+      const lap = Math.abs(
+        4 * center -
+          lumaAt(x - 1, y) -
+          lumaAt(x + 1, y) -
+          lumaAt(x, y - 1) -
+          lumaAt(x, y + 1)
+      );
+      energySum += lap;
+      count++;
+    }
+  }
+
+  if (count === 0) return 85;
+  const meanLap = energySum / count;
+  // Scale typical webcam/phone portrait Laplacian mean (~4..24) into 35..100
+  return Math.max(35, Math.min(100, Math.round(35 + meanLap * 3.6)));
+}
+
+function computeHeadTiltDeg(
+  leftEye: { x: number; y: number } | null,
+  rightEye: { x: number; y: number } | null
+): number {
+  if (!leftEye || !rightEye) return 0;
+  const [first, second] = leftEye.x <= rightEye.x ? [leftEye, rightEye] : [rightEye, leftEye];
+  const dx = second.x - first.x;
+  if (Math.abs(dx) < 0.01) return 0;
+  const dy = second.y - first.y;
+  const deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+  return Math.max(-25, Math.min(25, Number(deg.toFixed(1))));
+}
+
+/**
  * Fallback foreground matting & skin-region face estimation
  * used automatically when MediaPipe CDN/WebGL cannot be reached.
  */
@@ -258,6 +318,8 @@ function fallbackSegmentAndDetect(sourceCanvas: HTMLCanvasElement): Segmentation
       rightEye: { x: centerX + 0.075, y: eyeY },
       centerX,
       lightingBalanceScore: computeLightingBalance(imgData, headTopY, chinY, centerX),
+      sharpnessScore: computeFaceSharpness(imgData, headTopY, chinY, centerX),
+      headTiltDeg: 0,
       engine: 'fallback',
     },
   };
@@ -321,14 +383,19 @@ export async function segmentAndDetectPortrait(
       const kp1 = det.keypoints?.[1];
       const fallbackEyeY = headTopY + (chinY - headTopY) * 0.45;
 
+      const leftEye = kp0 ? { x: kp0.x, y: kp0.y } : { x: centerX - 0.07, y: fallbackEyeY };
+      const rightEye = kp1 ? { x: kp1.x, y: kp1.y } : { x: centerX + 0.07, y: fallbackEyeY };
+
       face = {
         detected: true,
         headTopY,
         chinY,
-        leftEye: kp0 ? { x: kp0.x, y: kp0.y } : { x: centerX - 0.07, y: fallbackEyeY },
-        rightEye: kp1 ? { x: kp1.x, y: kp1.y } : { x: centerX + 0.07, y: fallbackEyeY },
+        leftEye,
+        rightEye,
         centerX,
         lightingBalanceScore: computeLightingBalance(imgData, headTopY, chinY, centerX),
+        sharpnessScore: computeFaceSharpness(imgData, headTopY, chinY, centerX),
+        headTiltDeg: computeHeadTiltDeg(leftEye, rightEye),
         engine: 'mediapipe',
       };
     } else {

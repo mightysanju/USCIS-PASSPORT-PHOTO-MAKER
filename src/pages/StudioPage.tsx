@@ -3,12 +3,14 @@ import { ArrowLeft, Download } from 'lucide-react';
 import { BrandMark } from '../components/BrandMark';
 import { LanguageToggle } from '../components/LanguageToggle';
 import { PhotoStudio } from '../components/PhotoStudio';
+import { UscisFormCode } from '../config/uscisForms';
 import { useLanguage } from '../i18n/LanguageContext';
 import { PresetId } from '../types/photo';
 import { createDemoPortraitDataUrl } from '../utils/imageEngine';
 
 interface StudioPageProps {
   initialPresetId: PresetId;
+  initialFormCode: UscisFormCode;
   autoDemo: boolean;
   autoCamera: boolean;
   onNavigateHome: () => void;
@@ -16,12 +18,14 @@ interface StudioPageProps {
 
 export const StudioPage: React.FC<StudioPageProps> = ({
   initialPresetId,
+  initialFormCode,
   autoDemo,
   autoCamera,
   onNavigateHome,
 }) => {
   const { t } = useLanguage();
   const [activePresetId, setActivePresetId] = useState<PresetId>(initialPresetId);
+  const [activeFormCode, setActiveFormCode] = useState<UscisFormCode>(initialFormCode);
   const [externalSourceImage, setExternalSourceImage] = useState<HTMLImageElement | null>(null);
   const [cameraAutoStartSignal, setCameraAutoStartSignal] = useState(autoCamera ? 1 : 0);
   const [openExportSignal, setOpenExportSignal] = useState(0);
@@ -34,6 +38,10 @@ export const StudioPage: React.FC<StudioPageProps> = ({
   useEffect(() => {
     setActivePresetId(initialPresetId);
   }, [initialPresetId]);
+
+  useEffect(() => {
+    setActiveFormCode(initialFormCode);
+  }, [initialFormCode]);
 
   useEffect(() => {
     if (autoDemo) {
@@ -73,7 +81,9 @@ export const StudioPage: React.FC<StudioPageProps> = ({
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <span className="font-mono text-xs tabular-nums text-[#85858b]">
               <span className="hidden md:inline">
-                {t.studio.presets[activePresetId].shortLabel} ·{' '}
+                {activePresetId === 'uscis'
+                  ? `${activeFormCode} · `
+                  : `${t.studio.presets[activePresetId].shortLabel} · `}
               </span>
               {complianceScore}%
             </span>
@@ -97,6 +107,8 @@ export const StudioPage: React.FC<StudioPageProps> = ({
         <PhotoStudio
           activePresetId={activePresetId}
           onSelectPreset={setActivePresetId}
+          activeFormCode={activeFormCode}
+          onSelectFormCode={setActiveFormCode}
           externalSourceImage={externalSourceImage}
           cameraAutoStartSignal={cameraAutoStartSignal}
           onComplianceSummaryChange={(score) => setComplianceScore(score)}
