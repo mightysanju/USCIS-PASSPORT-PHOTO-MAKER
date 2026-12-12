@@ -59,10 +59,19 @@ export interface TranslationDict {
     formsOpenBtn: string;
     pharmacyTitle: string;
     pharmacyDesc: string;
+    faqExpandAll: string;
+    faqCollapseAll: string;
   };
   studio: {
     titlePrefix: string;
     uscisFormLabel: string;
+    notificationsLabel: string;
+    dismissLabel: string;
+    toolbarLabel: string;
+    toastAutoFramed: string;
+    toastFramingReset: string;
+    toastPhotoCaptured: string;
+    toastDownloaded: string;
     categories: {
       uscis: string;
       uscisShort: string;
@@ -344,10 +353,19 @@ export const TRANSLATIONS: Record<Lang, TranslationDict> = {
       pharmacyTitle: 'Save on printing at CVS, Walgreens, or Walmart',
       pharmacyDesc:
         'Download a 4×6 in (6 photos), 5×7 in (6 photos), or 8.5×11 in Letter (12 photos) 300 DPI sheet and print it as a regular photo for pennies.',
+      faqExpandAll: 'Expand all',
+      faqCollapseAll: 'Collapse all',
     },
     studio: {
       titlePrefix: 'Photo Studio',
       uscisFormLabel: 'USCIS form',
+      notificationsLabel: 'Studio notifications',
+      dismissLabel: 'Dismiss notification',
+      toolbarLabel: 'Photo stage tools',
+      toastAutoFramed: 'Auto-framed to compliance guides',
+      toastFramingReset: 'Framing reset to default',
+      toastPhotoCaptured: 'Photo captured — adjust framing or background',
+      toastDownloaded: 'Download ready',
       categories: {
         uscis: 'USCIS / US Visa',
         uscisShort: 'USCIS',
@@ -722,10 +740,19 @@ export const TRANSLATIONS: Record<Lang, TranslationDict> = {
       pharmacyTitle: 'Ahorra imprimiendo en CVS, Walgreens o Walmart',
       pharmacyDesc:
         'Descarga una lámina de 300 DPI en 4×6 pulg. (6 fotos), 5×7 pulg. (6 fotos) o Carta 8.5×11 pulg. (12 fotos) e imprímela como fotografía estándar.',
+      faqExpandAll: 'Expandir todo',
+      faqCollapseAll: 'Contraer todo',
     },
     studio: {
       titlePrefix: 'Estudio de Fotos',
       uscisFormLabel: 'Formulario',
+      notificationsLabel: 'Notificaciones del estudio',
+      dismissLabel: 'Cerrar notificación',
+      toolbarLabel: 'Herramientas del visor',
+      toastAutoFramed: 'Autoencuadre aplicado a las guías',
+      toastFramingReset: 'Encuadre restablecido',
+      toastPhotoCaptured: 'Foto capturada — ajusta encuadre o fondo',
+      toastDownloaded: 'Descarga lista',
       categories: {
         uscis: 'USCIS / Visa EE. UU.',
         uscisShort: 'USCIS',

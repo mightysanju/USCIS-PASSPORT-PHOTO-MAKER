@@ -19,7 +19,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateStudio }) => {
           href="#/"
           className="flex items-center gap-2.5 text-[#ededed] hover:opacity-80 transition-opacity duration-150 ease-unslop"
         >
-          <BrandMark className="h-5 w-5 text-[#ededed]" />
+          <span style={{ viewTransitionName: 'brand-mark' }} className="inline-flex">
+            <BrandMark className="h-5 w-5 text-[#ededed]" />
+          </span>
           <span className="text-base font-medium tracking-tight">{t.common.brand}</span>
         </a>
 
@@ -58,6 +60,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateStudio }) => {
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
+            aria-expanded={menuOpen}
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#ededed]/10 bg-[#19191b] text-[#ededed] md:hidden"
           >

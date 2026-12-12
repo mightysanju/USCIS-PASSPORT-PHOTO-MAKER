@@ -22,7 +22,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateStudio }) =>
   return (
     <div className="theme-studio min-h-screen overflow-x-hidden">
       <Navbar onNavigateStudio={onNavigateStudio} />
-      <main>
+      <main id="app-main" tabIndex={-1} className="focus:outline-none">
         <HeroSection onOpenStudio={onNavigateStudio} />
         <UscisFormsSection onOpenFormInStudio={(code) => onNavigateStudio(`form=${code}`)} />
         <RequirementsSection />

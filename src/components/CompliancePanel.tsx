@@ -2,6 +2,7 @@ import React from 'react';
 import { AlertCircle, Check, Info, X } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { ComplianceReport, ManualChecklistState, PhotoPreset } from '../types/photo';
+import { ComplianceRing } from './ComplianceRing';
 
 interface CompliancePanelProps {
   preset: PhotoPreset;
@@ -35,23 +36,26 @@ export const CompliancePanel: React.FC<CompliancePanelProps> = ({
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-[#ededed]/8 bg-[#141415] p-4">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-medium text-[#ededed]">
-            {t.studio.presets[preset.id].shortLabel} · {t.checks.verificationSuffix}
-          </span>
-          <span className={`font-mono text-xs font-medium ${statusColor}`}>{statusLabel}</span>
-        </div>
-
-        <div className="mt-3 flex items-center gap-3">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#232325]">
-            <div
-              className="h-full rounded-full bg-[#4cc38a] transition-[width] duration-300 ease-unslop"
-              style={{ width: `${report.score}%` }}
-            />
+        <div className="flex items-center gap-3.5">
+          <ComplianceRing
+            value={report.score}
+            status={report.overallStatus}
+            size={56}
+            thickness={5}
+            showValue
+            label={`${t.studio.presets[preset.id].shortLabel} · ${t.checks.complianceLabel}`}
+          />
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="truncate text-sm font-medium text-[#ededed]">
+              {t.studio.presets[preset.id].shortLabel} · {t.checks.verificationSuffix}
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className={`font-mono text-xs font-medium ${statusColor}`}>{statusLabel}</span>
+              <span className="font-mono text-xs tabular-nums text-[#85858b]">
+                {report.checks.filter((c) => c.status === 'pass').length}/{report.checks.length}
+              </span>
+            </div>
           </div>
-          <span className="font-mono text-sm font-medium tabular-nums text-[#ededed]">
-            {report.score}%
-          </span>
         </div>
       </div>
 

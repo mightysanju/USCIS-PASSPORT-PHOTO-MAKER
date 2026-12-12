@@ -39,7 +39,9 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
               <span>{t.common.home}</span>
             </button>
             <div className="hidden sm:flex items-center gap-2 text-sm font-medium text-[#ededed]">
-              <BrandMark className="h-4 w-4" />
+              <span style={{ viewTransitionName: 'brand-mark' }} className="inline-flex">
+                <BrandMark className="h-4 w-4" />
+              </span>
               <span>{t.common.brand}</span>
             </div>
           </div>
@@ -57,7 +59,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
         </div>
       </header>
 
-      <main className="flex-1 py-12 sm:py-16">
+      <main id="app-main" tabIndex={-1} className="flex-1 py-12 sm:py-16 focus:outline-none">
         <article className="mx-auto max-w-3xl px-4 sm:px-6 animate-fade-up">
           <div className="font-mono text-xs tabular-nums text-[#85858b]">
             {t.policies.lastUpdated}

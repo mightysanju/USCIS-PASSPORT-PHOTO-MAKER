@@ -32,6 +32,8 @@ import { CameraCapture } from './CameraCapture';
 import { CompliancePanel } from './CompliancePanel';
 import { ExportPanel } from './ExportPanel';
 import { StudioCanvas } from './StudioCanvas';
+import { StudioSlider } from './StudioSlider';
+import { StudioToast } from './StudioToast';
 
 type StudioTab = 'capture' | 'background' | 'frame' | 'checks' | 'export';
 
@@ -68,6 +70,9 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
   const [bgSettings, setBgSettings] = useState<BackgroundSettings>(DEFAULT_BACKGROUND_SETTINGS);
   const [activeTab, setActiveTab] = useState<StudioTab>('capture');
   const [estimatedBytes, setEstimatedBytes] = useState(95 * 1024);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const desktopTablistRef = useRef<HTMLDivElement | null>(null);
+  const mobileTablistRef = useRef<HTMLDivElement | null>(null);
 
   const [manualChecklist, setManualChecklist] = useState<ManualChecklistState>({
     noGlasses: true,
@@ -113,11 +118,13 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
   const handleCaptureCanvas = useCallback(
     (canvas: HTMLCanvasElement) => {
       const img = new Image();
-      img.onload = () =>
+      img.onload = () => {
         processLoadedImage(img, preset, { preserveViewfinderFraming: true });
+        setToastMessage(t.studio.toastPhotoCaptured);
+      };
       img.src = canvas.toDataURL('image/png');
     },
-    [preset, processLoadedImage]
+    [preset, processLoadedImage, t.studio.toastPhotoCaptured]
   );
 
   const camera = useCamera(handleCaptureCanvas);
@@ -251,6 +258,29 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
     { id: 'export', label: t.studio.tabs.export, icon: Download },
   ];
 
+  const handleTabKeyDown = (
+    e: React.KeyboardEvent<HTMLDivElement>,
+    containerRef: React.RefObject<HTMLDivElement | null>
+  ) => {
+    const currentIdx = tabs.findIndex((tab) => tab.id === activeTab);
+    if (currentIdx === -1) return;
+
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowRight') nextIdx = (currentIdx + 1) % tabs.length;
+    else if (e.key === 'ArrowLeft') nextIdx = (currentIdx - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = tabs.length - 1;
+
+    if (nextIdx !== null) {
+      e.preventDefault();
+      const nextTab = tabs[nextIdx];
+      setActiveTab(nextTab.id);
+      const btn = containerRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIdx];
+      btn?.focus();
+      btn?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  };
+
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-1 min-h-0 flex-col px-3 pt-2 pb-0 lg:block lg:px-6 lg:py-6 lg:pb-8">
       <input
@@ -266,7 +296,12 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
       />
 
       {/* Mobile Compact Single-Row Mode Strip */}
-      <div className="shrink-0 flex items-center gap-1.5 overflow-x-auto pb-2 no-scrollbar lg:hidden">
+      <div
+        role="region"
+        aria-label={t.studio.formatLabel}
+        tabIndex={0}
+        className="scroll-fade-x shrink-0 flex items-center gap-1.5 pb-2 no-scrollbar lg:hidden"
+      >
         <button
           type="button"
           onClick={() => handleCategorySwitch('uscis')}
@@ -464,8 +499,12 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
                     segmentation?.face ?? null
                   )
                 );
+                setToastMessage(t.studio.toastAutoFramed);
               }}
-              onResetTransform={() => setTransform(DEFAULT_TRANSFORM)}
+              onResetTransform={() => {
+                setTransform(DEFAULT_TRANSFORM);
+                setToastMessage(t.studio.toastFramingReset);
+              }}
             />
 
             {!camera.cameraActive && sourceImage && (
@@ -493,22 +532,32 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
         </div>
 
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden lg:col-span-5 lg:block lg:overflow-visible lg:space-y-4">
-          <div className="hidden lg:grid grid-cols-5 gap-1 rounded-xl border border-[#ededed]/8 bg-[#0f0f10] p-1">
+          <div
+            ref={desktopTablistRef}
+            role="tablist"
+            aria-label="Studio tools"
+            onKeyDown={(e) => handleTabKeyDown(e, desktopTablistRef)}
+            className="hidden lg:grid grid-cols-5 gap-1 rounded-xl border border-[#ededed]/8 bg-[#0f0f10] p-1"
+          >
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
+                  id={`studio-tab-${tab.id}`}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
+                  tabIndex={active ? 0 : -1}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex h-9 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-medium transition-colors duration-150 ease-unslop ${
+                  className={`studio-tab flex h-9 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-medium transition-colors duration-150 ease-unslop ${
                     active
                       ? 'graphite-active text-[#ededed]'
                       : 'text-[#a1a1a6] hover:text-[#ededed]'
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                  <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -516,6 +565,8 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
           </div>
 
           <div
+            role="tabpanel"
+            aria-labelledby={`studio-tab-${activeTab}`}
             data-testid="studio-options-scroll"
             className="flex-1 min-h-0 overflow-y-auto overscroll-contain studio-card rounded-xl p-3.5 lg:flex-none lg:overflow-visible lg:p-5"
           >
@@ -551,16 +602,15 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
                         {transform.rotation}°
                       </span>
                     </div>
-                    <input
-                      type="range"
+                    <StudioSlider
                       min={-10}
                       max={10}
                       step={0.5}
                       value={transform.rotation}
-                      onChange={(e) =>
-                        setTransform((p) => ({ ...p, rotation: Number(e.target.value) }))
-                      }
-                      className="studio-slider w-full"
+                      onChange={(val) => setTransform((p) => ({ ...p, rotation: val }))}
+                      ariaLabel={t.frame.rotation}
+                      ariaValueText={`${transform.rotation}°`}
+                      className="w-full"
                     />
                   </div>
 
@@ -575,16 +625,15 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
                           : transform.brightness}
                       </span>
                     </div>
-                    <input
-                      type="range"
+                    <StudioSlider
                       min={preset.category === 'uscis' ? -12 : -20}
                       max={preset.category === 'uscis' ? 12 : 20}
                       step={1}
                       value={transform.brightness}
-                      onChange={(e) =>
-                        setTransform((p) => ({ ...p, brightness: Number(e.target.value) }))
-                      }
-                      className="studio-slider w-full"
+                      onChange={(val) => setTransform((p) => ({ ...p, brightness: val }))}
+                      ariaLabel={t.frame.exposure}
+                      ariaValueText={`${transform.brightness}`}
+                      className="w-full"
                     />
                   </div>
 
@@ -595,16 +644,15 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
                         {transform.contrast > 0 ? `+${transform.contrast}` : transform.contrast}
                       </span>
                     </div>
-                    <input
-                      type="range"
+                    <StudioSlider
                       min={preset.category === 'uscis' ? -10 : -20}
                       max={preset.category === 'uscis' ? 10 : 20}
                       step={1}
                       value={transform.contrast}
-                      onChange={(e) =>
-                        setTransform((p) => ({ ...p, contrast: Number(e.target.value) }))
-                      }
-                      className="studio-slider w-full"
+                      onChange={(val) => setTransform((p) => ({ ...p, contrast: val }))}
+                      ariaLabel={t.frame.contrast}
+                      ariaValueText={`${transform.contrast}`}
+                      className="w-full"
                     />
                   </div>
 
@@ -615,16 +663,15 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
                         {transform.warmth > 0 ? `+${transform.warmth}` : transform.warmth}
                       </span>
                     </div>
-                    <input
-                      type="range"
+                    <StudioSlider
                       min={preset.category === 'uscis' ? -8 : -15}
                       max={preset.category === 'uscis' ? 8 : 15}
                       step={1}
                       value={transform.warmth}
-                      onChange={(e) =>
-                        setTransform((p) => ({ ...p, warmth: Number(e.target.value) }))
-                      }
-                      className="studio-slider w-full"
+                      onChange={(val) => setTransform((p) => ({ ...p, warmth: val }))}
+                      ariaLabel={t.frame.whiteBalance}
+                      ariaValueText={`${transform.warmth}`}
+                      className="w-full"
                     />
                   </div>
                 </div>
@@ -642,6 +689,7 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
                           segmentation?.face ?? null
                         )
                       );
+                      setToastMessage(t.studio.toastAutoFramed);
                     }}
                     disabled={!sourceImage}
                     className="h-11 flex-1 rounded-lg bg-[#ededed] px-4 text-xs font-medium text-[#0f0f10] hover:bg-white disabled:opacity-40 transition-colors duration-150 ease-unslop"
@@ -650,7 +698,10 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setTransform(DEFAULT_TRANSFORM)}
+                    onClick={() => {
+                      setTransform(DEFAULT_TRANSFORM);
+                      setToastMessage(t.studio.toastFramingReset);
+                    }}
                     className="h-11 rounded-lg border border-[#ededed]/10 bg-[#232325] px-4 text-xs font-medium text-[#ededed] hover:bg-[#2c2c2f] transition-colors duration-150 ease-unslop"
                   >
                     {t.frame.reset}
@@ -679,6 +730,7 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
                 segmentation={segmentation}
                 estimatedKB={complianceReport.estimatedKB}
                 uscisFormCode={activeFormCode}
+                onNotify={(msg) => setToastMessage(msg)}
               />
             )}
             </div>
@@ -722,7 +774,13 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
         aria-label="Studio tools"
         className="shrink-0 -mx-3 mt-2 border-t border-[#ededed]/10 bg-[#0f0f10] pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <div className="grid grid-cols-5">
+        <div
+          ref={mobileTablistRef}
+          role="tablist"
+          aria-label="Studio tools"
+          onKeyDown={(e) => handleTabKeyDown(e, mobileTablistRef)}
+          className="grid grid-cols-5"
+        >
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -730,18 +788,29 @@ export const PhotoStudio: React.FC<PhotoStudioProps> = ({
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
+                tabIndex={active ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex h-14 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-150 ease-unslop ${
+                className={`studio-mobile-tab flex h-14 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-150 ease-unslop ${
                   active ? 'text-[#ededed]' : 'text-[#85858b]'
                 }`}
               >
-                <Icon className="h-4 w-4" strokeWidth={1.5} />
+                <Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 <span>{tab.label}</span>
               </button>
             );
           })}
         </div>
       </nav>
+
+      <StudioToast
+        message={toastMessage}
+        suppressed={camera.cameraActive}
+        regionLabel={t.studio.notificationsLabel}
+        dismissLabel={t.studio.dismissLabel}
+        onDismiss={() => setToastMessage(null)}
+      />
     </div>
   );
 };

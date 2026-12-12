@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { PHOTO_PRESETS } from './config/presets';
 import { USCIS_FORMS, UscisFormCode } from './config/uscisForms';
 import { LanguageProvider } from './i18n/LanguageContext';
@@ -6,6 +6,7 @@ import { LandingPage } from './pages/LandingPage';
 import { PolicyKind, PolicyPage } from './pages/PolicyPage';
 import { StudioPage } from './pages/StudioPage';
 import { PresetId } from './types/photo';
+import { runViewTransition } from './utils/viewTransitions';
 
 interface RouteState {
   page: 'landing' | 'studio' | PolicyKind;
@@ -45,12 +46,34 @@ function parseRoute(): RouteState {
 
 function AppRouter() {
   const [route, setRoute] = useState<RouteState>(parseRoute);
+  const currentPageRef = useRef<RouteState['page']>(route.page);
+  currentPageRef.current = route.page;
+
+  const focusMainContainer = useCallback(() => {
+    const target = document.getElementById('app-main') as HTMLElement | null;
+    target?.focus({ preventScroll: true });
+  }, []);
 
   useEffect(() => {
     const onRouteChange = () => {
-      setRoute(parseRoute());
-      if (!window.location.hash.startsWith('#requirements') && !window.location.hash.startsWith('#how-it-works') && !window.location.hash.startsWith('#faq')) {
-        window.scrollTo({ top: 0, behavior: 'auto' });
+      const next = parseRoute();
+      const shouldTransition = next.page !== currentPageRef.current;
+
+      const applyRoute = () => {
+        setRoute(next);
+        if (
+          !window.location.hash.startsWith('#requirements') &&
+          !window.location.hash.startsWith('#how-it-works') &&
+          !window.location.hash.startsWith('#faq')
+        ) {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+      };
+
+      if (shouldTransition) {
+        runViewTransition(applyRoute, focusMainContainer);
+      } else {
+        applyRoute();
       }
     };
     window.addEventListener('hashchange', onRouteChange);
@@ -59,16 +82,18 @@ function AppRouter() {
       window.removeEventListener('hashchange', onRouteChange);
       window.removeEventListener('popstate', onRouteChange);
     };
-  }, []);
+  }, [focusMainContainer]);
 
-  const handleOpenStudio = useCallback((query?: string) => {
-    window.location.hash = query ? `/studio?${query}` : '/studio';
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+  const handleOpenStudio = useCallback(
+    (query?: string) => {
+      const nextHash = query ? `/studio?${query}` : '/studio';
+      window.location.hash = nextHash;
+    },
+    []
+  );
 
   const handleNavigateHome = useCallback(() => {
     window.location.hash = '/';
-    window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   if (route.page === 'studio') {

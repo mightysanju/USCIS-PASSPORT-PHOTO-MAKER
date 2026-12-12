@@ -3,6 +3,7 @@ import { AlertTriangle, Check } from 'lucide-react';
 import { BACKGROUND_OPTIONS } from '../config/presets';
 import { useLanguage } from '../i18n/LanguageContext';
 import { BackgroundSettings, PhotoPreset } from '../types/photo';
+import { StudioSlider } from './StudioSlider';
 
 interface BackgroundControlsProps {
   preset: PhotoPreset;
@@ -184,16 +185,15 @@ export const BackgroundControls: React.FC<BackgroundControlsProps> = ({
                 {bgSettings.feather.toFixed(1)} px
               </span>
             </div>
-            <input
-              type="range"
+            <StudioSlider
               min={0}
               max={6}
               step={0.5}
               value={bgSettings.feather}
-              onChange={(e) =>
-                onChangeBg((prev) => ({ ...prev, feather: Number(e.target.value) }))
-              }
-              className="studio-slider w-full"
+              onChange={(val) => onChangeBg((prev) => ({ ...prev, feather: val }))}
+              ariaLabel={t.background.edgeFeather}
+              ariaValueText={`${bgSettings.feather.toFixed(1)} px`}
+              className="w-full"
             />
           </div>
 
@@ -204,16 +204,15 @@ export const BackgroundControls: React.FC<BackgroundControlsProps> = ({
                 {Math.round(bgSettings.sensitivity * 100)}%
               </span>
             </div>
-            <input
-              type="range"
+            <StudioSlider
               min={0.25}
               max={0.8}
               step={0.02}
               value={bgSettings.sensitivity}
-              onChange={(e) =>
-                onChangeBg((prev) => ({ ...prev, sensitivity: Number(e.target.value) }))
-              }
-              className="studio-slider w-full"
+              onChange={(val) => onChangeBg((prev) => ({ ...prev, sensitivity: val }))}
+              ariaLabel={t.background.cutoutSensitivity}
+              ariaValueText={`${Math.round(bgSettings.sensitivity * 100)}%`}
+              className="w-full"
             />
           </div>
 
@@ -225,16 +224,15 @@ export const BackgroundControls: React.FC<BackgroundControlsProps> = ({
                   {bgSettings.blurAmount} px
                 </span>
               </div>
-              <input
-                type="range"
+              <StudioSlider
                 min={6}
                 max={28}
                 step={1}
                 value={bgSettings.blurAmount}
-                onChange={(e) =>
-                  onChangeBg((prev) => ({ ...prev, blurAmount: Number(e.target.value) }))
-                }
-                className="studio-slider w-full"
+                onChange={(val) => onChangeBg((prev) => ({ ...prev, blurAmount: val }))}
+                ariaLabel={t.background.bokehStrength}
+                ariaValueText={`${bgSettings.blurAmount} px`}
+                className="w-full"
               />
             </div>
           )}

@@ -25,6 +25,7 @@ interface ExportPanelProps {
   segmentation: SegmentationOutput | null;
   estimatedKB: number;
   uscisFormCode?: UscisFormCode;
+  onNotify?: (message: string) => void;
 }
 
 function triggerDownload(blob: Blob, filename: string) {
@@ -46,6 +47,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
   segmentation,
   estimatedKB,
   uscisFormCode,
+  onNotify,
 }) => {
   const { t } = useLanguage();
   const [busyMode, setBusyMode] = useState<string | null>(null);
@@ -85,9 +87,9 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
         const sheetBlob = await generatePrintSheet(offscreen, { paperSize, showCutLines });
         const kb = Math.round(sheetBlob.size / 1024);
         triggerDownload(sheetBlob, `${filePrefix}-${paperSize}-print-sheet.jpg`);
-        setLastDownloadInfo(
-          `${paperSpec.label} JPEG (${paperSpec.width}×${paperSpec.height} px, ${paperSpec.count}×, ${kb} KB)`
-        );
+        const info = `${paperSpec.label} JPEG (${paperSpec.width}×${paperSpec.height} px, ${paperSpec.count}×, ${kb} KB)`;
+        setLastDownloadInfo(info);
+        onNotify?.(`${t.studio.toastDownloaded}: ${paperSpec.label}`);
         return;
       }
 
@@ -95,7 +97,9 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
         const { blob, sizeBytes } = await exportUnderMaxBytes(offscreen, null, 'image/png');
         const kb = Math.round(sizeBytes / 1024);
         triggerDownload(blob, `${filePrefix}-${targetW}x${targetH}.png`);
-        setLastDownloadInfo(`${targetW}×${targetH} px PNG (${kb} KB)`);
+        const info = `${targetW}×${targetH} px PNG (${kb} KB)`;
+        setLastDownloadInfo(info);
+        onNotify?.(`${t.studio.toastDownloaded}: ${info}`);
         return;
       }
 
@@ -106,9 +110,9 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
       );
       const kb = Math.round(sizeBytes / 1024);
       triggerDownload(blob, `${filePrefix}-${targetW}x${targetH}.jpg`);
-      setLastDownloadInfo(
-        `${targetW}×${targetH} px JPEG (${kb} KB · ${Math.round(quality * 100)}%)`
-      );
+      const info = `${targetW}×${targetH} px JPEG (${kb} KB · ${Math.round(quality * 100)}%)`;
+      setLastDownloadInfo(info);
+      onNotify?.(`${t.studio.toastDownloaded}: ${targetW}×${targetH} px JPEG`);
     } finally {
       setBusyMode(null);
     }

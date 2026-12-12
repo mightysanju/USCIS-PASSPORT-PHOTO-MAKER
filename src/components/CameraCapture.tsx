@@ -58,7 +58,7 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
                 aria-label={t.capture.selectCamera}
                 value={camera.selectedDeviceId}
                 onChange={(e) => void camera.selectCamera(e.target.value)}
-                className="h-10 w-full rounded-lg border border-[#ededed]/12 bg-[#19191b] px-3 text-xs text-[#ededed] focus:border-[#ededed]/30 focus:outline-none"
+                className="graphite-select h-10 w-full rounded-lg border border-[#ededed]/12 bg-[#19191b] px-3 text-xs text-[#ededed] focus:border-[#ededed]/30 focus:outline-none"
               >
                 {camera.selectedDeviceId === '' && (
                   <option value="">{t.capture.defaultCamera}</option>
@@ -140,7 +140,7 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({
                   aria-label={t.capture.selectCamera}
                   value={camera.selectedDeviceId}
                   onChange={(e) => void camera.selectCamera(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-[#ededed]/12 bg-[#19191b] px-3 text-xs text-[#ededed] focus:border-[#ededed]/30 focus:outline-none"
+                  className="graphite-select h-10 w-full rounded-lg border border-[#ededed]/12 bg-[#19191b] px-3 text-xs text-[#ededed] focus:border-[#ededed]/30 focus:outline-none"
                 >
                   {camera.selectedDeviceId === '' && (
                     <option value="">{t.capture.defaultCamera}</option>

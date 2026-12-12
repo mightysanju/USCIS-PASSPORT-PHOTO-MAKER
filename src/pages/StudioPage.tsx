@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Download } from 'lucide-react';
 import { BrandMark } from '../components/BrandMark';
+import { ComplianceRing } from '../components/ComplianceRing';
 import { LanguageToggle } from '../components/LanguageToggle';
 import { PhotoStudio } from '../components/PhotoStudio';
 import { UscisFormCode } from '../config/uscisForms';
@@ -30,6 +31,9 @@ export const StudioPage: React.FC<StudioPageProps> = ({
   const [cameraAutoStartSignal, setCameraAutoStartSignal] = useState(autoCamera ? 1 : 0);
   const [openExportSignal, setOpenExportSignal] = useState(0);
   const [complianceScore, setComplianceScore] = useState(0);
+  const [complianceStatus, setComplianceStatus] = useState<'ready' | 'review' | 'action-needed'>(
+    'action-needed'
+  );
 
   useEffect(() => {
     document.title = `${t.studio.titlePrefix} · ${t.studio.presets[activePresetId].shortLabel} — ${t.common.brand}`;
@@ -73,20 +77,31 @@ export const StudioPage: React.FC<StudioPageProps> = ({
             </button>
 
             <div className="hidden sm:flex items-center gap-2 text-sm font-medium text-[#ededed] truncate">
-              <BrandMark className="h-4 w-4 shrink-0 text-[#ededed]" />
+              <span style={{ viewTransitionName: 'brand-mark' }} className="inline-flex">
+                <BrandMark className="h-4 w-4 shrink-0 text-[#ededed]" />
+              </span>
               <span>{t.common.brand}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <span className="font-mono text-xs tabular-nums text-[#85858b]">
-              <span className="hidden md:inline">
-                {activePresetId === 'uscis'
-                  ? `${activeFormCode} · `
-                  : `${t.studio.presets[activePresetId].shortLabel} · `}
+            <div className="flex items-center gap-2">
+              <ComplianceRing
+                value={complianceScore}
+                status={complianceStatus}
+                size={22}
+                thickness={3}
+                label={t.checks.complianceLabel}
+              />
+              <span className="font-mono text-xs tabular-nums text-[#85858b]">
+                <span className="hidden md:inline">
+                  {activePresetId === 'uscis'
+                    ? `${activeFormCode} · `
+                    : `${t.studio.presets[activePresetId].shortLabel} · `}
+                </span>
+                {complianceScore}%
               </span>
-              {complianceScore}%
-            </span>
+            </div>
 
             <LanguageToggle variant="studio" />
 
@@ -103,7 +118,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
         </div>
       </header>
 
-      <main className="flex-1 min-h-0 flex flex-col overflow-hidden lg:block lg:overflow-visible">
+      <main id="app-main" tabIndex={-1} className="flex-1 min-h-0 flex flex-col overflow-hidden focus:outline-none lg:block lg:overflow-visible">
         <PhotoStudio
           activePresetId={activePresetId}
           onSelectPreset={setActivePresetId}
@@ -111,7 +126,10 @@ export const StudioPage: React.FC<StudioPageProps> = ({
           onSelectFormCode={setActiveFormCode}
           externalSourceImage={externalSourceImage}
           cameraAutoStartSignal={cameraAutoStartSignal}
-          onComplianceSummaryChange={(score) => setComplianceScore(score)}
+          onComplianceSummaryChange={(score, status) => {
+            setComplianceScore(score);
+            setComplianceStatus(status);
+          }}
           openExportSignal={openExportSignal}
         />
       </main>
