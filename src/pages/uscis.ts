@@ -24,7 +24,8 @@ export const USCIS_TEXT = {
     reuse: 'It can use a photo it took in the last 36 months. If it needs a new one, you’ll get a biometrics notice.',
     follow: 'Always follow the current instructions for your form.',
     notice: 'Read the USCIS notice',
-    other: 'I need a different photo',
+    make: 'Make a 2 × 2 photo anyway',
+    other: 'Back to all photos',
   },
   es: {
     title: 'USCIS te tomará esta foto',
@@ -36,6 +37,7 @@ export const USCIS_TEXT = {
     reuse: 'Puede usar una foto que te tomó en los últimos 36 meses. Si necesita una nueva, recibirás un aviso de datos biométricos.',
     follow: 'Sigue siempre las instrucciones vigentes de tu formulario.',
     notice: 'Leer el aviso de USCIS (en inglés)',
-    other: 'Necesito otra foto',
+    make: 'Hacer una foto 2 × 2 de todos modos',
+    other: 'Volver a todas las fotos',
   },
 } satisfies Record<Lang, Record<string, string>>;

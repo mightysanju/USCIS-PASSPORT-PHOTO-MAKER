@@ -1,12 +1,12 @@
 /** Output rules for every kind of photo. Percentages are fractions of photo height. */
 export type DocId =
-  | 'passport-online' | 'passport-mail' | 'ds160' | 'dv'
+  | 'passport-online' | 'passport-mail' | 'ds160' | 'dv' | 'uscis'
   | 'india' | 'uk' | 'canada'
   | 'linkedin' | 'resume' | 'social';
 
 export interface DocSpec {
   id: DocId;
-  /** Official photos are only ever cropped and resized. Profile photos may get a new background. */
+  /** Official photos need a white or off-white background. */
   official: boolean;
   /** width / height */
   aspect: number;
@@ -30,6 +30,7 @@ const list: DocSpec[] = [
   { ...US, head: [0.5, 0.69], eyes: [0.56, 0.69], printMm: [50.8, 50.8], id: 'passport-mail', width: 600, site: 'travel.state.gov' },
   { ...US, head: [0.5, 0.69], eyes: [0.56, 0.69], printMm: [50.8, 50.8], id: 'ds160', width: 600, maxKB: 240, site: 'ceac.state.gov' },
   { ...US, head: [0.5, 0.69], eyes: [0.56, 0.69], printMm: [50.8, 50.8], id: 'dv', width: 600, maxKB: 240, site: 'dvprogram.state.gov' },
+  { ...US, head: [0.5, 0.69], eyes: [0.56, 0.69], printMm: [50.8, 50.8], id: 'uscis', width: 600, maxKB: 240 },
   { id: 'india', official: true, aspect: 1, width: 600, maxKB: 300, printMm: [50.8, 50.8], head: [0.5, 0.69], eyes: [0.55, 0.69] },
   { id: 'uk', official: true, aspect: 35 / 45, width: 826, maxKB: 500, printMm: [35, 45], head: [0.64, 0.78], eyes: [0.5, 0.7] },
   { id: 'canada', official: true, aspect: 50 / 70, width: 1181, maxKB: 4000, printMm: [50, 70], head: [0.44, 0.52], eyes: [0.5, 0.7] },

@@ -15,11 +15,15 @@ export function useGuide(opts: {
   on: boolean;
   spec: DocSpec;
   baby: boolean;
+  skipWall: boolean;
   video: RefObject<HTMLVideoElement>;
   oval: RefObject<HTMLDivElement>;
   onShot: (s: Shot) => void;
 }) {
   const { on, spec, baby, video, oval } = opts;
+  // Read through a ref so choosing a new background doesn't restart the camera.
+  const skipWall = useRef(opts.skipWall);
+  skipWall.current = opts.skipWall;
   const [state, setState] = useState<GuideState>('starting');
   const [pass, setPass] = useState(NO_CHECKS);
   const [tip, setTip] = useState<Tip | null>('noFace');
@@ -63,7 +67,7 @@ export function useGuide(opts: {
       }
       if (!alive) return;
       // A blink can land on the exact frame we took. Go back to coaching instead of keeping it.
-      if (auto && (!shot.reading || evaluate(shot.reading, spec, { baby }).tip)) {
+      if (auto && (!shot.reading || evaluate(shot.reading, spec, { baby, skipWall: skipWall.current }).tip)) {
         busy = false;
         setShooting(false);
         return;
@@ -89,10 +93,14 @@ export function useGuide(opts: {
             const box = v.getBoundingClientRect();
             const ring = oval.current?.getBoundingClientRect();
             const scale = Math.max(box.width / v.videoWidth, box.height / v.videoHeight);
-            const res = evaluate(r.reading, spec, { baby, minHead: ring && scale ? (ring.height / scale) * 0.5 : 0 });
+            const res = evaluate(r.reading, spec, { baby, skipWall: skipWall.current, guide: ring && scale ? {
+              cx: v.videoWidth / 2,
+              top: (ring.top - box.top - (box.height - v.videoHeight * scale) / 2) / scale,
+              height: ring.height / scale,
+            } : undefined });
             setPass(res.pass);
             // Change the words only when two readings agree, so they don't flicker.
-            if (res.tip === last) setTip(res.tip);
+            if (res.tip === last || !res.tip) setTip(res.tip);
             last = res.tip;
             const now = performance.now();
             if (res.tip) good = 0;

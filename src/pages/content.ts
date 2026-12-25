@@ -19,7 +19,7 @@ const VISA_RULES = 'https://travel.state.gov/content/travel/en/us-visas/visa-inf
 const en: Record<GuideId, Guide> = {
   passport: {
     title: 'US Passport Photo Online: Free, Takes Itself | ClearPass',
-    description: 'Take a U.S. passport photo on your phone or laptop. Get the right file for online renewal or a 2×2 print sheet for mail. Free, private and never retouched.',
+    description: 'Take a U.S. passport photo on your phone or laptop. Get the right file for online renewal or a 2×2 print sheet for mail. Free and private, with white and other backgrounds.',
     h1: 'U.S. passport photo from your phone or laptop',
     intro: 'Renewing online needs a digital file. Applying by mail or in person needs a printed 2 × 2 in photo. Take one photo here and save it either way.',
     cta: { label: 'Take my passport photo', query: '?for=passport-online' },
@@ -29,7 +29,7 @@ const en: Record<GuideId, Guide> = {
     ] },
     sections: [
       { h: 'How to take a photo that passes', list: ['Stand a few feet in front of a plain white wall, so your shadow doesn’t fall on it.', 'Face a window or a lamp. Light from one side leaves half your face dark.', 'Prop your phone at eye level or have someone hold it. The State Department suggests having someone else take the photo.', 'Look straight at the camera with both eyes open and a neutral look.'] },
-      { h: 'Don’t edit the photo', p: 'The State Department asks you not to change your photo with software, phone apps, filters or AI, and it checks. That includes replacing the background. ClearPass helps you get the shot right in the camera, then only crops and resizes it.' },
+      { h: 'Use a real white wall if you can', p: 'The State Department asks you not to change your photo with software, phone apps, filters or AI, and it checks. That includes replacing the background. A real white wall is the safest choice. ClearPass can swap in a white background if you don’t have one, but the decision to use that photo is yours.' },
     ],
     faqs: [['Can I take my own passport photo?', 'Yes, as long as it meets the rules. Prop up your phone instead of holding it at arm’s length, or ask someone to help.'], ['Can I wear glasses?', 'No. Take them off, unless you have a signed statement from a doctor saying you can’t.'], ['Can I smile?', 'Keep a neutral expression with both eyes open and your mouth closed.'], ['What if my photo is rejected?', 'You’ll be asked for a new one, which delays your application. Retake it against a plainer wall in more even light.']],
     source: { label: 'Passport photo rules on travel.state.gov', url: PASSPORT_RULES },
@@ -48,12 +48,12 @@ const en: Record<GuideId, Guide> = {
       { h: 'If the DS-160 rejects your photo', list: ['Too large: the file is over 240 KB. Phone photos usually are, so they need to be resized.', 'Not square: the width and height have to match.', 'Head too small or too big: it has to fill 50–69% of the height, from chin to the top of your hair.', 'Background: stand in front of a plain white wall, a few feet away.'] },
       { h: 'Bring a printed photo if your embassy asks', p: 'Some embassies want a printed 2 × 2 in photo at the interview, even when the upload worked. Check your embassy’s instructions. You can save a print sheet from the same photo.' },
     ],
-    faqs: [['Can I use my passport photo for a visa?', 'Only if it was taken in the last 6 months and shows how you look now.'], ['Can I replace the background?', 'Don’t. Visa photos must not be digitally altered. Take it against a plain wall instead.'], ['Does each family member need one?', 'Yes. Everyone applying needs their own photo, children included.']],
+    faqs: [['Can I use my passport photo for a visa?', 'Only if it was taken in the last 6 months and shows how you look now.'], ['Can I replace the background?', 'ClearPass can do it, but the State Department says visa photos must not be digitally altered. Taking it against a plain white wall is safer.'], ['Does each family member need one?', 'Yes. Everyone applying needs their own photo, children included.']],
     source: { label: 'Visa photo rules on travel.state.gov', url: VISA_RULES },
   },
   dv: {
     title: 'DV Lottery Photo: 600×600 Rules and Free Tool | ClearPass',
-    description: 'Green card lottery photo rules in plain words, plus a free tool that saves a 600×600 JPEG under 240 KB. No account, no uploads, no editing.',
+    description: 'Green card lottery photo rules in plain words, plus a free tool that saves a 600×600 JPEG under 240 KB. No account and no uploads.',
     h1: 'DV lottery photo: size, rules and a free photo tool',
     intro: 'A Diversity Visa entry needs a square 600 × 600 px JPEG of 240 KB or less, taken in the last six months. Take one here and it’s saved in that format.',
     cta: { label: 'Take my DV photo', query: '?for=dv' },
@@ -129,8 +129,8 @@ const en: Record<GuideId, Guide> = {
     ],
   },
   about: {
-    title: 'About ClearPass', description: 'Why ClearPass takes your ID photo instead of editing it.',
-    h1: 'A photo that’s right when it’s taken', intro: 'Most photo tools fix a bad picture by editing it. U.S. passport rules don’t allow that. ClearPass helps you take a good one in the first place.',
+    title: 'About ClearPass', description: 'How ClearPass takes your ID photo and where its rules come from.',
+    h1: 'A photo that’s right when it’s taken', intro: 'U.S. passport rules ask for a photo that hasn’t been edited, so ClearPass helps you take a good one in the first place. If you need a different background, you can choose one, and it tells you when that may be a problem.',
     sections: [
       { h: 'How it works', p: 'Software in your browser finds your face and measures the light, the wall, your distance and your pose several times a second. When everything holds, it takes the photo, crops it to the official proportions and saves the right file.' },
       { h: 'Where the rules come from', p: 'We follow the photo rules published by the U.S. Department of State and USCIS. Rules change, so each guide links to the official page.' },
@@ -152,7 +152,7 @@ const es: Record<GuideId, Guide> = {
     ] },
     sections: [
       { h: 'Cómo tomar una foto que cumpla', list: ['Ponte a unos pasos de una pared blanca lisa, para que tu sombra no caiga en ella.', 'Mira hacia una ventana o una lámpara. La luz de lado deja media cara oscura.', 'Apoya el teléfono a la altura de los ojos o pide que lo sostengan. El Departamento de Estado sugiere que otra persona tome la foto.', 'Mira directo a la cámara con los ojos abiertos y una expresión neutral.'] },
-      { h: 'No edites la foto', p: 'El Departamento de Estado pide no cambiar la foto con programas, apps, filtros ni inteligencia artificial, y lo revisa. Eso incluye reemplazar el fondo. ClearPass te ayuda a lograr la foto desde la cámara y después solo la recorta y ajusta su tamaño.' },
+      { h: 'Usa una pared blanca real si puedes', p: 'El Departamento de Estado pide no cambiar la foto con programas, apps, filtros ni inteligencia artificial, y lo revisa. Eso incluye reemplazar el fondo. Lo más seguro es una pared blanca real. ClearPass puede poner un fondo blanco si no la tienes, pero la decisión de usar esa foto es tuya.' },
     ],
     faqs: [['¿Puedo tomar mi propia foto de pasaporte?', 'Sí, si cumple las reglas. Apoya el teléfono en vez de sostenerlo con el brazo estirado, o pide ayuda.'], ['¿Puedo usar lentes?', 'No. Quítatelos, a menos que tengas una carta firmada por un médico que diga que no puedes.'], ['¿Puedo sonreír?', 'Mantén una expresión neutral, con los ojos abiertos y la boca cerrada.'], ['¿Qué pasa si rechazan mi foto?', 'Te pedirán una nueva y tu trámite se retrasará. Tómala otra vez con una pared más lisa y luz más pareja.']],
     source: { label: 'Reglas de fotos en travel.state.gov (en inglés)', url: PASSPORT_RULES },
@@ -171,7 +171,7 @@ const es: Record<GuideId, Guide> = {
       { h: 'Si la DS-160 rechaza tu foto', list: ['Pesa demasiado: supera los 240 KB. Casi todas las fotos del teléfono pesan más y hay que ajustarlas.', 'No es cuadrada: el ancho y el alto deben ser iguales.', 'Cabeza muy pequeña o muy grande: debe ocupar 50–69% de la altura, de la barbilla a la parte alta del pelo.', 'Fondo: ponte a unos pasos de una pared blanca lisa.'] },
       { h: 'Lleva una foto impresa si tu embajada la pide', p: 'Algunas embajadas piden una foto impresa de 2 × 2 pulgadas en la entrevista, aunque la hayas subido bien. Revisa las instrucciones de la tuya. Puedes guardar una hoja para imprimir con la misma foto.' },
     ],
-    faqs: [['¿Puedo usar mi foto de pasaporte para la visa?', 'Solo si es de los últimos 6 meses y muestra cómo te ves ahora.'], ['¿Puedo cambiar el fondo?', 'No lo hagas. Las fotos de visa no deben alterarse digitalmente. Tómala frente a una pared lisa.'], ['¿Cada familiar necesita una?', 'Sí. Cada solicitante necesita su propia foto, incluidos los niños.']],
+    faqs: [['¿Puedo usar mi foto de pasaporte para la visa?', 'Solo si es de los últimos 6 meses y muestra cómo te ves ahora.'], ['¿Puedo cambiar el fondo?', 'ClearPass puede hacerlo, pero el Departamento de Estado dice que las fotos de visa no deben alterarse digitalmente. Es más seguro tomarla frente a una pared blanca lisa.'], ['¿Cada familiar necesita una?', 'Sí. Cada solicitante necesita su propia foto, incluidos los niños.']],
     source: { label: 'Reglas de fotos de visa en travel.state.gov (en inglés)', url: VISA_RULES },
   },
   dv: {
@@ -252,8 +252,8 @@ const es: Record<GuideId, Guide> = {
     ],
   },
   about: {
-    title: 'Acerca de ClearPass', description: 'Por qué ClearPass toma tu foto en vez de editarla.',
-    h1: 'Una foto correcta desde que se toma', intro: 'La mayoría de las herramientas corrigen una mala foto editándola. Las reglas del pasaporte de EE. UU. no lo permiten. ClearPass te ayuda a tomar una buena desde el principio.',
+    title: 'Acerca de ClearPass', description: 'Cómo ClearPass toma tu foto y de dónde vienen sus reglas.',
+    h1: 'Una foto correcta desde que se toma', intro: 'Las reglas del pasaporte de EE. UU. piden una foto sin editar, por eso ClearPass te ayuda a tomar una buena desde el principio. Si necesitas otro fondo, puedes elegirlo, y te avisa cuando eso puede ser un problema.',
     sections: [
       { h: 'Cómo funciona', p: 'Un programa en tu navegador encuentra tu cara y mide la luz, la pared, la distancia y la postura varias veces por segundo. Cuando todo está bien, toma la foto, la recorta con las proporciones oficiales y guarda el archivo correcto.' },
       { h: 'De dónde vienen las reglas', p: 'Seguimos las reglas publicadas por el Departamento de Estado de EE. UU. y USCIS. Las reglas cambian, por eso cada guía enlaza a la página oficial.' },
@@ -270,7 +270,7 @@ export const HOME = {
     h1: 'The U.S. passport photo that takes itself',
     intro: 'Look at your phone or laptop. ClearPass guides your light, distance and pose, takes the shot when everything lines up, and saves the file your application asks for.',
     start: 'Start my photo', check: 'Check a photo I have',
-    fine: 'Free. No account. Nothing is uploaded or retouched.',
+    fine: 'Free. No account. Your photo is never uploaded.',
     tags: [['Light', 'Even'], ['Eyes', 'Open, level'], ['Distance', 'Just right']],
     pick: 'What’s the photo for?',
     cards: [['Passport renewal', 'Online file, 54 KB to 10 MB', '?for=passport-online'], ['Passport by mail', 'Printed photo, 2 × 2 in', '?for=passport-mail'], ['Visa, DS-160', 'Square JPEG, up to 240 KB', '?for=ds160'], ['Green card lottery', '600 × 600 px, up to 240 KB', '?for=dv']],
@@ -280,6 +280,7 @@ export const HOME = {
     steps: [['Choose', 'Tap what the photo is for. That sets the size and file type.'], ['Look', 'Follow one instruction at a time. The photo takes itself.'], ['Save', 'Get the exact file, or a sheet to print at any store.']],
     features: [
       ['Coaches your light', 'It spots shadows and uneven light before the photo is taken, and tells you which way to turn.', '', ''],
+      ['Any background', 'No white wall? Switch to white, or pick a color, a gradient, a blur or a transparent background.', '', ''],
       ['Baby mode', 'Patient with wiggles and half-open eyes, with a sound to catch their attention.', 'Baby photo guide', 'baby'],
       ['Never leaves your device', 'The photo page is blocked from sending data to other websites. No account, no photo server.', 'How we protect it', 'privacy'],
       ['Print for the price of a photo', 'Save a 4 × 6 sheet of 2 × 2 photos, true to size, with lines to cut along.', 'Printing guide', 'print'],
@@ -288,7 +289,7 @@ export const HOME = {
     ],
     faqTitle: 'Questions people ask',
     faqs: [
-      ['Can I whiten the background of a U.S. passport photo?', 'No. The State Department asks you not to change the photo with software, apps, filters or AI. ClearPass helps you take it against the right wall, then only crops and resizes it.'],
+      ['Can I change the background to white?', 'Yes. Pick white, off-white or another background after you take the photo. For U.S. passports, visas and the lottery, the State Department asks you not to change the photo with software, so a real white wall is the safest choice.'],
       ['Does USCIS still accept photos I take myself?', 'Not for requests filed on or after December 12, 2025. It uses photos taken by USCIS or another authorized entity.'],
       ['Is my photo uploaded anywhere?', 'No. The camera, the checks and the finished file all stay in your browser.'],
       ['Will my photo be accepted?', 'ClearPass checks the published rules it can measure. The agency makes the final decision on every photo.'],
@@ -300,7 +301,7 @@ export const HOME = {
     h1: 'La foto de pasaporte de EE. UU. que se toma sola',
     intro: 'Mira tu teléfono o laptop. ClearPass guía tu luz, distancia y postura, toma la foto cuando todo está bien y guarda el archivo que pide tu trámite.',
     start: 'Empezar mi foto', check: 'Revisar una foto que tengo',
-    fine: 'Gratis. Sin cuenta. Nada se sube ni se retoca.',
+    fine: 'Gratis. Sin cuenta. Tu foto nunca se sube.',
     tags: [['Luz', 'Pareja'], ['Ojos', 'Abiertos'], ['Distancia', 'Correcta']],
     pick: '¿Para qué es la foto?',
     cards: [['Renovar pasaporte', 'Archivo en línea, 54 KB a 10 MB', '?for=passport-online'], ['Pasaporte por correo', 'Impresa, 2 × 2 pulg.', '?for=passport-mail'], ['Visa, DS-160', 'JPEG cuadrado, hasta 240 KB', '?for=ds160'], ['Lotería de visas', '600 × 600 px, hasta 240 KB', '?for=dv']],
@@ -310,6 +311,7 @@ export const HOME = {
     steps: [['Elige', 'Toca para qué es la foto. Eso define el tamaño y el archivo.'], ['Mira', 'Sigue una instrucción a la vez. La foto se toma sola.'], ['Guarda', 'Recibe el archivo exacto o una hoja para imprimir en cualquier tienda.']],
     features: [
       ['Te ayuda con la luz', 'Detecta sombras y luz dispareja antes de tomar la foto y te dice hacia dónde girar.', '', ''],
+      ['Cualquier fondo', '¿No tienes pared blanca? Cámbialo a blanco o elige un color, un degradado, un desenfoque o un fondo transparente.', '', ''],
       ['Modo bebé', 'Tiene paciencia con los movimientos y los ojos entreabiertos, y un sonido para llamar su atención.', 'Guía para bebés', 'baby'],
       ['Nunca sale de tu dispositivo', 'La página de la foto no puede enviar datos a otros sitios web. Sin cuenta y sin servidor de fotos.', 'Cómo la protegemos', 'privacy'],
       ['Imprime al precio de una foto', 'Guarda una hoja 4 × 6 con fotos 2 × 2 en tamaño real y líneas para cortar.', 'Guía de impresión', 'print'],
@@ -318,7 +320,7 @@ export const HOME = {
     ],
     faqTitle: 'Preguntas frecuentes',
     faqs: [
-      ['¿Puedo blanquear el fondo de una foto de pasaporte?', 'No. El Departamento de Estado pide no cambiar la foto con programas, apps, filtros ni inteligencia artificial. ClearPass te ayuda a tomarla frente a la pared correcta y después solo la recorta y ajusta.'],
+      ['¿Puedo cambiar el fondo a blanco?', 'Sí. Elige blanco, casi blanco u otro fondo después de tomar la foto. Para pasaportes, visas y la lotería, el Departamento de Estado pide no cambiar la foto con programas, así que lo más seguro es una pared blanca real.'],
       ['¿USCIS todavía acepta fotos que tomo yo?', 'No para solicitudes presentadas desde el 12 de diciembre de 2025. Usa fotos tomadas por USCIS u otra entidad autorizada.'],
       ['¿Mi foto se sube a algún lado?', 'No. La cámara, las revisiones y el archivo final se quedan en tu navegador.'],
       ['¿Aceptarán mi foto?', 'ClearPass revisa las reglas publicadas que puede medir. La agencia toma la decisión final sobre cada foto.'],

@@ -45,8 +45,24 @@ export interface Verdict {
 
 export interface EvalOptions {
   baby?: boolean;
-  /** Live view only: smallest head height, in source px, that fills the on-screen guide. */
-  minHead?: number;
+  /** Live view only: where the on-screen oval sits, in source px. The head has to match its lines. */
+  guide?: { cx: number; top: number; height: number };
+  /** The background will be replaced, so what's behind the person doesn't matter. */
+  skipWall?: boolean;
+}
+
+/** Where the head belongs inside the on-screen oval, as fractions of its height from the top. */
+export const GUIDE = { crown: 0.1, eyes: 0.49, chin: 0.88, eyeSlack: 0.12 };
+
+function offGuide(f: HeadBox, g: { cx: number; top: number; height: number }): Tip | undefined {
+  const size = (f.chin - f.crown) / g.height;
+  const eyes = (f.eyeY - g.top) / g.height - GUIDE.eyes;
+  if (size < 0.62) return 'closer';
+  if (size > 0.95) return 'back';
+  if (Math.abs(f.cx - g.cx) / g.height > 0.13) return 'center';
+  if (eyes < -GUIDE.eyeSlack) return 'raise';
+  if (eyes > GUIDE.eyeSlack) return 'lower';
+  return undefined;
 }
 
 const LIMITS = {
@@ -67,19 +83,21 @@ export function evaluate(r: Reading, spec: DocSpec, opts: EvalOptions = {}): Ver
   const f = r.face;
   const lim = opts.baby ? LIMITS.baby : LIMITS.adult;
   const tips: Partial<Record<CheckId, Tip>> = {};
+  const wall = spec.official && !opts.skipWall ? r.wall : null;
 
-  if (r.wall && spec.official && r.wall.luma < 95) tips.light = 'dark';
+  if (wall && wall.luma < 95) tips.light = 'dark';
   else if (f.glare > 0.12) tips.light = 'glare';
   else if (Math.abs(f.sideLight) > lim.side) tips.light = f.sideLight > 0 ? 'lightLeft' : 'lightRight';
 
-  if (spec.official && r.wall) {
-    if (r.wall.tint > 42 || r.wall.luma < 125 || r.wall.spread > 38) tips.wall = 'wallColor';
-    else if (r.wall.spread > 20) tips.wall = 'wallShadow';
+  if (wall) {
+    if (wall.tint > 42 || wall.luma < 125 || wall.spread > 38) tips.wall = 'wallColor';
+    else if (wall.spread > 20) tips.wall = 'wallShadow';
   }
 
   const plan = planCrop(r.w, r.h, f, spec);
   if (plan.problem) tips.distance = plan.problem;
-  else if (opts.minHead && f.chin - f.crown < opts.minHead) tips.distance = 'closer';
+  else if (opts.guide) tips.distance = offGuide(f, opts.guide);
+  if (!tips.distance) delete tips.distance;
 
   if (Math.abs(f.roll) > lim.roll) tips.level = 'straight';
   else if (Math.abs(f.yaw) > lim.yaw) tips.level = 'turn';
