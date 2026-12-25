@@ -108,6 +108,9 @@ details .btn { width: 100%; margin-top: 12px; }
 .panel details { border-top: 1px solid var(--line); padding-top: 6px; margin-bottom: -8px; }
 .promise summary { color: var(--light); }
 .promise p { padding-bottom: 12px; }
+.btn-on { border-color: var(--light); color: var(--light); }
+.field-row { flex-direction: row; align-items: center; justify-content: space-between; }
+input[type='color'] { width: 72px; height: 44px; padding: 3px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.35); background: #1b1b1f; }
 .coach { text-align: center; }
 .coach h1 { font-size: 32px; }
 .coach .soft { margin-top: 5px; }
@@ -123,7 +126,8 @@ input[type='range'] { width: 100%; height: 32px; margin: 0; accent-color: var(--
 
 .app-done { overflow: visible; background: radial-gradient(75% 38% at 95% 100%, rgba(172, 92, 52, 0.42), transparent 72%), radial-gradient(80% 40% at 0% 70%, rgba(26, 110, 108, 0.42), transparent 72%), var(--black); }
 .stage-done { position: relative; inset: auto; flex: none; padding: 16px 16px 14px; background: none; overflow: visible; display: grid; place-items: center; }
-.photo { height: min(38dvh, 320px); border-radius: 14px; box-shadow: 0 0 80px rgba(255, 214, 166, 0.2); animation: develop 0.8s var(--ease); }
+.photo { position: relative; overflow: hidden; height: min(38dvh, 320px); border-radius: 14px; box-shadow: 0 0 80px rgba(255, 214, 166, 0.2); animation: develop 0.8s var(--ease); }
+.photo canvas { width: 100%; height: 100%; }
 .photo-clear { background: repeating-conic-gradient(#fff 0 25%, #cfcfd4 0 50%) 0 0 / 20px 20px; }
 @keyframes develop { from { clip-path: ellipse(38% 50%); transform: scale(1.18); } to { clip-path: ellipse(80% 80%); } }
 .app-done .panel { margin-top: 0; }
@@ -131,7 +135,9 @@ input[type='range'] { width: 100%; height: 32px; margin: 0; accent-color: var(--
 .swatches legend { font-weight: 500; font-size: 16px; margin-bottom: 8px; }
 .sw { display: block; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.4); }
 .sw-none { background: linear-gradient(135deg, transparent 47%, var(--ink) 47% 53%, transparent 53%); }
-.sw-transparent { background: repeating-conic-gradient(#fff 0 25%, #a9a9b0 0 50%) 0 0 / 14px 14px; }
+.sw-blur { background: radial-gradient(circle at 35% 35%, #d8b48c, transparent 55%), radial-gradient(circle at 70% 65%, #5d8f86, transparent 60%), #6b6a70; }
+.sw-custom { background: conic-gradient(#f66, #fc6, #6d8, #6cf, #96f, #f6a, #f66); }
+.sw-clear { background: repeating-conic-gradient(#fff 0 25%, #a9a9b0 0 50%) 0 0 / 14px 14px; }
 .swatches :checked + .sw { box-shadow: 0 0 0 3px var(--black), 0 0 0 6px var(--light); }
 
 @media (min-width: 900px) and (min-height: 560px) {
@@ -141,12 +147,12 @@ input[type='range'] { width: 100%; height: 32px; margin: 0; accent-color: var(--
   .app-top > span.round { display: none; }
   .stage { position: relative; inset: auto; border-radius: 40px; min-height: min(620px, calc(100dvh - 118px)); }
   .stage-done { border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); }
-  .photo { height: min(60dvh, 520px); }
+  .photo { position: relative; overflow: hidden; height: min(60dvh, 520px); }
   .app .panel { margin: 0; align-self: center; padding: 30px 28px 22px; border-radius: 40px; }
   .coach { text-align: left; }
   .coach h1 { font-size: 40px; }
 }
-@media (max-height: 700px) and (max-width: 899px) { .app { --oval: min(42dvh, 100vw); } .coach > div:first-child { min-height: 4.6em; } .coach h1 { font-size: 27px; } .photo { height: 32dvh; } }
+@media (max-height: 700px) and (max-width: 899px) { .app { --oval: min(42dvh, 100vw); } .coach > div:first-child { min-height: 4.6em; } .coach h1 { font-size: 27px; } .photo { position: relative; overflow: hidden; height: 32dvh; } }
 
 /* ---------- Site pages ---------- */
 .site { position: relative; overflow: hidden; }
@@ -269,3 +275,27 @@ footer a { color: var(--muted); padding: 10px 0; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 /* Carries the illustration's sweater down to the bottom edge on tall screens. */
 .stage:has(> img)::before { content: ''; position: absolute; left: 50%; top: calc(var(--top) + var(--oval) * 1.69); bottom: 0; width: calc(var(--oval) * 1.106); transform: translateX(-50%); background: linear-gradient(90deg, #2f6f6a, #1d4f4c); }
+.feature:last-child { grid-column: 1 / -1; }
+
+/* Position guides: on the camera, and over the finished photo. Never part of the saved file. */
+.lines { position: absolute; inset: 0; overflow: visible; }
+.line { position: absolute; left: 6%; right: 6%; border-top: 2px dashed rgba(255, 255, 255, 0.85); filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9)); transition: border-color 0.3s; }
+.line-eyes { left: -2%; right: -2%; border-bottom: 2px dashed rgba(255, 255, 255, 0.85); background: rgba(255, 255, 255, 0.1); }
+.lines.on .line { border-color: var(--light); border-style: solid; }
+.line b, .rule b { position: absolute; padding: 2px 8px; border-radius: 10px; background: rgba(8, 8, 10, 0.82); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.35; white-space: nowrap; }
+.line b { left: 50%; top: -1px; transform: translate(-50%, -50%); }
+.line-eyes b { left: auto; right: -8px; top: 50%; transform: translateY(-50%); }
+.rule { position: absolute; inset: 0; }
+.rule span { position: absolute; left: 0; right: 0; }
+.rule-line { border-top: 2px solid #0b8f6c; }
+.rule-eyes { z-index: 1; background: rgba(38, 99, 235, 0.13); border-block: 1.5px dashed #2663eb; }
+.rule-eye { border-top: 2px solid #2663eb; }
+.rule .off { border-color: #d6450b; }
+.rule b { left: 6px; top: 5px; }
+.rule-eyes b { left: auto; right: 6px; top: 50%; transform: translateY(-50%); }
+.rule-line b { transform: translateY(-1px); }
+.toggle { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: center; font-weight: 500; font-size: 16px; cursor: pointer; min-height: 44px; }
+.toggle input { grid-row: span 2; width: 22px; height: 22px; margin: 0; accent-color: var(--light); }
+@media (min-width: 900px) and (min-height: 560px) {
+  .app-done .stage { position: sticky; top: 18px; align-self: start; height: calc(100dvh - 118px); min-height: 480px; }
+}

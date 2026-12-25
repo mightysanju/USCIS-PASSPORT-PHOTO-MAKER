@@ -1,4 +1,6 @@
+import { backdropColors, type BackdropChoice } from './backdrops';
 import type { Crop } from './crop';
+import { matte } from './matte';
 import type { DocSpec } from './specs';
 import type { Mask } from './vision';
 
@@ -35,43 +37,38 @@ export function outputSize(crop: Crop, spec: DocSpec): [number, number] {
   return [w, Math.round(w / spec.aspect)];
 }
 
-/** Background for profile photos only. Official photos always pass null. */
-export type Backdrop = string | 'transparent' | null;
+/** Crops and resizes. Nothing else about the photo changes. */
+export function renderPhoto(src: HTMLCanvasElement, crop: Crop, [w, h]: [number, number]): HTMLCanvasElement {
+  const out = canvasOf(w, h);
+  const ctx = out.getContext('2d', { willReadFrequently: true })!;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(src, crop.x, crop.y, crop.w, crop.h, 0, 0, w, h);
+  return out;
+}
 
-export function renderPhoto(
-  src: HTMLCanvasElement, crop: Crop, size: [number, number], backdrop: Backdrop = null, mask: Mask | null = null,
-): HTMLCanvasElement {
-  const [w, h] = size;
+/** Puts a new background behind the person in a finished photo. */
+export function replaceBackground(photo: HTMLCanvasElement, mask: Mask, b: BackdropChoice): HTMLCanvasElement {
+  const { width: w, height: h } = photo;
   const out = canvasOf(w, h);
   const ctx = out.getContext('2d')!;
+  const px = photo.getContext('2d')!.getImageData(0, 0, w, h);
+  matte(px.data, w, h, mask, b.cut, b.feather);
+  ctx.putImageData(px, 0, 0);
+  if (b.id === 'clear') return out;
+  ctx.globalCompositeOperation = 'destination-over';
   ctx.imageSmoothingQuality = 'high';
-  const place = (c: CanvasRenderingContext2D, im: HTMLCanvasElement) => {
-    const kx = im.width / src.width;
-    const ky = im.height / src.height;
-    c.drawImage(im, crop.x * kx, crop.y * ky, crop.w * kx, crop.h * ky, 0, 0, w, h);
-  };
-  place(ctx, src);
-  if (!backdrop || !mask) return out;
-
-  const m = canvasOf(mask.w, mask.h);
-  const mctx = m.getContext('2d')!;
-  const px = mctx.createImageData(mask.w, mask.h);
-  for (let i = 0; i < mask.data.length; i++) {
-    const t = Math.max(0, Math.min(1, (mask.data[i] - 0.5) / 0.45));
-    px.data[i * 4 + 3] = 255 * t * t * (3 - 2 * t);
-  }
-  mctx.putImageData(px, 0, 0);
-  // Shrinking and enlarging the mask softens its stair-step edge.
-  const k = Math.min(1, 256 / Math.max(m.width, m.height));
-  const soft = canvasOf(m.width * k, m.height * k);
-  const sctx = soft.getContext('2d')!;
-  sctx.imageSmoothingQuality = 'high';
-  sctx.drawImage(m, 0, 0, soft.width, soft.height);
-  ctx.globalCompositeOperation = 'destination-in';
-  place(ctx, soft);
-  if (backdrop !== 'transparent') {
-    ctx.globalCompositeOperation = 'destination-over';
-    ctx.fillStyle = backdrop;
+  if (b.id === 'blur') {
+    const n = Math.round(160 / b.blur);
+    const tiny = canvasOf(n, n * (h / w));
+    const tctx = tiny.getContext('2d')!;
+    tctx.imageSmoothingQuality = 'high';
+    tctx.drawImage(photo, 0, 0, tiny.width, tiny.height);
+    ctx.drawImage(tiny, 0, 0, w, h);
+  } else {
+    const colors = backdropColors(b);
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    colors.forEach((c, i) => grad.addColorStop(colors.length > 1 ? i : 0, c));
+    ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
   }
   return out;

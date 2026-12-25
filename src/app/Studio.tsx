@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CHECKS } from '../lib/checks';
+import { CHECKS, GUIDE } from '../lib/checks';
 import { openPhoto } from '../lib/output';
 import { isDocId, SPECS, type DocId } from '../lib/specs';
 import { loadVision, read } from '../lib/vision';
@@ -12,6 +12,8 @@ import { useGuide, type Shot } from './useGuide';
 
 type Stage = 'pick' | 'uscis' | 'live' | 'opening' | 'done';
 const MAIN: DocId[] = ['passport-online', 'passport-mail', 'ds160', 'dv'];
+/** Background problems that choosing a white background solves. */
+const WALL_TIPS = ['wallColor', 'wallShadow', 'dark'];
 const MORE: DocId[] = ['india', 'uk', 'canada', 'linkedin', 'resume', 'social'];
 
 function chime() {
@@ -39,6 +41,7 @@ export function Studio({ lang }: { lang: Lang }) {
   const [baby, setBaby] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [shot, setShot] = useState<Shot | null>(null);
+  const [whiten, setWhiten] = useState(false);
   const [error, setError] = useState('');
   const [form, setForm] = useState(FORMS[0].code);
   const video = useRef<HTMLVideoElement>(null);
@@ -48,7 +51,7 @@ export function Studio({ lang }: { lang: Lang }) {
   const spec = SPECS[doc];
 
   const guide = useGuide({
-    on: stage === 'live', spec, baby, video, oval,
+    on: stage === 'live', spec, baby, skipWall: whiten, video, oval,
     onShot: (s) => { setShot(s); setStage('done'); },
   });
 
@@ -72,6 +75,7 @@ export function Studio({ lang }: { lang: Lang }) {
   const choose = (id: DocId) => {
     setDoc(id);
     setError('');
+    setWhiten(false);
     if (uploading) picker.current?.click();
     else setStage('live');
   };
@@ -91,7 +95,7 @@ export function Studio({ lang }: { lang: Lang }) {
   };
 
   const again = () => (uploading ? picker.current?.click() : setStage('live'));
-  const restart = () => { setUploading(false); setStage('pick'); };
+  const restart = () => { setUploading(false); setWhiten(false); setStage('pick'); };
 
   const live = stage === 'live';
   const tipText = guide.tip && ((baby && t.babyTips[guide.tip]) || t.tips[guide.tip]);
@@ -117,7 +121,7 @@ export function Studio({ lang }: { lang: Lang }) {
         onChange={(e) => {
           const f = e.target.files?.[0];
           e.target.value = '';
-          if (f) { setUploading(true); void openFile(f); }
+          if (f) { setUploading(true); setWhiten(false); void openFile(f); }
         }}
       />
       <header className="app-top">
@@ -129,7 +133,7 @@ export function Studio({ lang }: { lang: Lang }) {
       </header>
 
       {stage === 'done' && shot ? (
-        <Result key={String(shot.image.width) + (shot.reading?.face?.cx ?? 0)} shot={shot} spec={spec} baby={baby} t={t} uploaded={uploading} onAgain={again} onNew={restart} />
+        <Result key={String(shot.image.width) + (shot.reading?.face?.cx ?? 0)} shot={shot} spec={spec} baby={baby} t={t} uploaded={uploading} whiten={whiten} onAgain={again} onNew={restart} />
       ) : (
         <>
           <div className="stage">
@@ -138,7 +142,15 @@ export function Studio({ lang }: { lang: Lang }) {
             ) : (
               <img src={asset('portrait.svg')} alt="" />
             )}
-            <div ref={oval} className="oval" />
+            <div ref={oval} className="oval">
+              {live && !camOff && (
+                <div className={`lines${guide.pass.distance || guide.shooting ? ' on' : ''}`} aria-hidden="true">
+                  <span className="line" style={{ top: `${GUIDE.crown * 100}%` }}><b>{t.lines.crown}</b></span>
+                  <span className="line line-eyes" style={{ top: `${(GUIDE.eyes - GUIDE.eyeSlack / 2) * 100}%`, height: `${GUIDE.eyeSlack * 100}%` }}><b>{t.lines.eyes}</b></span>
+                  <span className="line" style={{ top: `${GUIDE.chin * 100}%` }}><b>{t.lines.chin}</b></span>
+                </div>
+              )}
+            </div>
             {live && !camOff && <Ring lit={CHECKS.map((c) => guide.shooting || guide.pass[c])} />}
             {guide.shooting && live && <div className="flash" />}
           </div>
@@ -176,7 +188,8 @@ export function Studio({ lang }: { lang: Lang }) {
                 <p>{pickedForm.fresh ? u.fresh : u.reuse}</p>
               </div>
               <p className="small">{u.follow} <a href={USCIS_NOTICE}>{u.notice}</a></p>
-              <button type="button" className="btn btn-main" onClick={restart}>{u.other}</button>
+              <button type="button" className="btn btn-main" onClick={() => choose('uscis')}>{u.make}</button>
+              <button type="button" className="btn btn-text" onClick={restart}>{u.other}</button>
             </section>
           )}
 
@@ -191,6 +204,9 @@ export function Studio({ lang }: { lang: Lang }) {
                 <ul className="bars">
                   {CHECKS.map((c) => <li key={c} className={guide.pass[c] || guide.shooting ? 'on' : ''}>{c === 'wall' && baby ? t.sheet : t.checks[c]}</li>)}
                 </ul>
+              )}
+              {guide.state === 'live' && spec.official && !guide.shooting && (whiten || (guide.tip && WALL_TIPS.includes(guide.tip))) && (
+                <button type="button" className={`btn${whiten ? ' btn-on' : ''}`} aria-pressed={whiten} onClick={() => setWhiten(!whiten)}>{whiten ? t.whitening : t.whiten}</button>
               )}
               {camOff ? (
                 <>
